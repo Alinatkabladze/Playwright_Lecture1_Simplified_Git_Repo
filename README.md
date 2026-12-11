@@ -1,0 +1,71 @@
+# Playwright with Java — Lecture 1 (simplified)
+
+Java 17+ · Maven · Playwright Java · TestNG
+
+**Teaching goal:** Each stage introduces only one new concept. Start from the first test, not from framework abstractions.
+
+## 1. Open in IntelliJ
+
+Open this folder as a Maven project and wait for dependencies to download.
+
+Install the Chromium browser:
+
+```bash
+mvn exec:java -Dexec.mainClass=com.microsoft.playwright.CLI -Dexec.args="install chromium"
+```
+
+If you want to try Firefox/WebKit later:
+
+```bash
+mvn exec:java -Dexec.mainClass=com.microsoft.playwright.CLI -Dexec.args="install firefox webkit"
+```
+
+## 2. Run stages one by one
+
+```bash
+mvn -Dtest=Stage01FirstTest test
+mvn -Dtest=Stage02SearchTest test
+mvn -Dtest=Stage03BrowserOptionsTest test
+mvn -Dtest=Stage04BrowserContextTest test
+mvn -Dtest=Stage05ScreenshotTest test
+mvn -Dtest=Stage06TestNGLifecycleTest test
+```
+
+**Optional instructor demos:**
+
+```bash
+mvn -Dtest=Stage03ChromiumFlagsTest test
+mvn -Dtest=Stage07SimplifiedTest test
+```
+
+Tests 01–02 use https://practicesoftwaretesting.com/ and require internet access. The others are local/self-contained after Maven and browsers are installed.
+
+## Teaching progression
+
+| Stage | Main point | Student mini challenge |
+|---|---|---|
+| 01 | First browser test, title assertion | Change Chromium to Firefox (if installed) |
+| 02 | Simple product search | Search `Hammer` instead of `Pliers` |
+| 03 | LaunchOptions | Change `setHeadless(false)` to `true` |
+| 03B optional | Chromium flags | Change the `--window-size` values |
+| 04 | Browser → Context → Page | Explain why cookies do not cross contexts |
+| 05 | Screenshot | Change screenshot filename |
+| 06 | TestNG lifecycle | Explain which hooks run once/per test |
+| 07 optional | BaseTest simplification | Point out repeated setup lines removed |
+
+## Scope
+
+- No `System.getProperty(...)`, environment switching, complicated configuration or complex locators.
+- A **fresh BrowserContext per test** is demonstrated in Stage 06.
+- JUnit `@UsePlaywright` is *not* a TestNG annotation. Stage 07 demonstrates a simple TestNG equivalent.
+- Do not enable parallel TestNG execution in this introductory repository.
+- Chromium `--no-sandbox` is intentionally **not** used.
+- Browser launch flags and browser contexts do different jobs; do not confuse window size with viewport size.
+
+## Version history
+
+This folder is a local Git repository with a commit and tag for each stage. Use `git log --oneline --decorate` to see the lesson progress. The included tags make it easy to show an earlier step with `git switch --detach lesson1-step01` (then switch back to `main`).
+
+See `docs/GITHUB_GE.md` for how to push this prepared history to a new, empty GitHub repository.
+
+**Validation:** Java sources have been checked for structure but not executed here; Maven was unavailable in the packaging environment. Run the tests on your machine before teaching.
