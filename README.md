@@ -69,3 +69,33 @@ This folder is a local Git repository with a commit and tag for each stage. Use 
 See `docs/GITHUB_GE.md` for how to push this prepared history to a new, empty GitHub repository.
 
 **Validation:** Java sources have been checked for structure but not executed here; Maven was unavailable in the packaging environment. Run the tests on your machine before teaching.
+
+# Playwright with Java — Lecture 2
+
+## Locators, assertions and waits
+
+The Lecture 2 examples use live DemoQA pages and the TBC Bank website. They follow the same simple, independent TestNG style as Lecture 1.
+
+All Lecture 2 stages extend the shared `ge.tbc.testautomation.lecture2.BaseTest`, which launches the locally installed Google Chrome (`setChannel("chrome")`) and opens a fresh `BrowserContext` per test. Google Chrome must be installed.
+
+| Stage | Main point |
+|---|---|
+| 01 | Recommended role, text and placeholder locators, plus TBC Bank semantic locators |
+| 02 | Locator chaining and filtering on the DemoQA practice form |
+| 03 | CSS and XPath locator examples |
+| 04 | Web-first assertions with `PlaywrightAssertions.assertThat` |
+| 05 | Playwright auto-waiting and explicit waits for dynamic elements |
+| 06 | Common interactions: fill, click and check; TBC Bank navigation locators |
+
+Run a stage, for example:
+
+```bash
+mvn -Dtest=Stage01RecommendedLocatorsTest test
+mvn -Dtest=Stage02LocatorFilteringChainingTest test
+mvn -Dtest=Stage03CssAndXPathLocatorsTest test
+mvn -Dtest=Stage04WebFirstAssertionsTest test
+mvn -Dtest=Stage05AutoWaitAndExplicitWaitsTest test
+mvn -Dtest=Stage06CommonInteractionsTest test
+```
+
+These live-website stages require internet access and may need selectors reviewed if the external websites change.

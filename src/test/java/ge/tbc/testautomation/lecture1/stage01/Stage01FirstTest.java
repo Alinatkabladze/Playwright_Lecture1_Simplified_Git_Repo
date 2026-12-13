@@ -8,10 +8,15 @@ public class Stage01FirstTest {
     @Test
     public void shouldShowThePageTitle() {
         try (Playwright playwright = Playwright.create()) {
-            Browser browser = playwright.chromium().launch();
+            Browser browser = playwright.chromium().launch(
+                    new BrowserType.LaunchOptions()
+                            .setChannel("chrome")
+                            .setHeadless(false)
+                            .setSlowMo(200)
+            );
             try {
                 Page page = browser.newPage();
-                page.navigate("https://practicesoftwaretesting.com/");
+                page.navigate("https://demoqa.com/?utm_source=chatgpt.com");
                 String title = page.title();
                 Assert.assertTrue(title.contains("Practice Software Testing"));
             } finally {
