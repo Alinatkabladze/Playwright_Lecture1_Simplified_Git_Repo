@@ -3,7 +3,10 @@ package ge.tbc.testautomation.lecture2.stage04;
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.assertions.LocatorAssertions;
 import ge.tbc.testautomation.lecture2.BaseTest;
+import org.assertj.core.api.Assertions;
 import org.testng.annotations.Test;
+
+import java.util.List;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
 
@@ -77,6 +80,29 @@ public class Stage04WebFirstAssertionsTest extends BaseTest {
         // Default timeout is 5 seconds; this button appears after ~5 seconds
         assertThat(page.locator("#visibleAfter")).isVisible(
                 new LocatorAssertions.IsVisibleOptions().setTimeout(10_000));
+    }
+
+    @Test
+    public void shouldAssertEmployeeSalariesWithAssertJ() {
+        page.navigate("https://demoqa.com/webtables");
+
+        Locator salaryCells = page.locator(
+                ".rt-tbody .rt-tr:not(.-padRow) .rt-td:nth-child(5)");
+
+        // Playwright retries until the default three rows are present.
+        assertThat(salaryCells).hasCount(3);
+
+        List<Integer> salaries = salaryCells.allInnerTexts().stream()
+                .map(String::trim)
+                .map(Integer::parseInt)
+                .toList();
+
+        // AssertJ checks the collected values without retrying.
+        Assertions.assertThat(salaries)
+                .isNotEmpty()
+                .allSatisfy(salary -> Assertions.assertThat(salary)
+                        .isGreaterThan(0)
+                        .isLessThan(100_000));
     }
 }
 
