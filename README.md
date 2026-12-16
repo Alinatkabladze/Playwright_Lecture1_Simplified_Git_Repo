@@ -66,8 +66,6 @@ Tests 01–02 use https://practicesoftwaretesting.com/ and require internet acce
 
 This folder is a local Git repository with a commit and tag for each stage. Use `git log --oneline --decorate` to see the lesson progress. The included tags make it easy to show an earlier step with `git switch --detach lesson1-step01` (then switch back to `main`).
 
-See `docs/GITHUB_GE.md` for how to push this prepared history to a new, empty GitHub repository.
-
 **Validation:** Java sources have been checked for structure but not executed here; Maven was unavailable in the packaging environment. Run the tests on your machine before teaching.
 
 # Playwright with Java — Lecture 2
