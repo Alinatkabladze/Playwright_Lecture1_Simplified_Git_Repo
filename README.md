@@ -97,3 +97,7 @@ mvn -Dtest=Stage06CommonInteractionsTest test
 ```
 
 These live-website stages require internet access and may need selectors reviewed if the external websites change.
+
+# Playwright with Java — Lecture 3: Page Objects, Steps and Allure
+
+[Allure student guide (Georgian)](docs/ALLURE_GE.md) — run `ProductSearchTest`, view results in the browser, or share a single HTML report on Windows and macOS.

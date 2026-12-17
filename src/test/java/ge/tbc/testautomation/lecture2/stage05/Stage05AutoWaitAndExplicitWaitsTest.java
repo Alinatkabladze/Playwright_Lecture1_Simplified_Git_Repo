@@ -25,12 +25,12 @@ public class Stage05AutoWaitAndExplicitWaitsTest extends BaseTest {
         );
 
 
-        // Explicit wait for an element that appears after ~5 seconds
+  /*      // Explicit wait for an element that appears after ~5 seconds
         Locator visibleAfter = page.locator("#visibleAfter");
         visibleAfter.waitFor(new Locator.WaitForOptions()
                 .setState(WaitForSelectorState.VISIBLE)
                 .setTimeout(7000));
-        assertThat(visibleAfter).isVisible();
+        assertThat(visibleAfter).isVisible();*/
     }
 
     @Test

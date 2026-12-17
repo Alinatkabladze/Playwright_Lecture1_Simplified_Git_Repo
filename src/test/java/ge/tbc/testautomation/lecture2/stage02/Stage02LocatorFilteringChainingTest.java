@@ -15,6 +15,10 @@ public class Stage02LocatorFilteringChainingTest extends BaseTest {
         Locator form = page.locator("#userForm");
         assertThat(form.locator("[placeholder='First Name']")).isVisible();
 
+        // Nested chaining: locate the First Name field inside its section inside the form
+        Locator firstName = form.locator("#userName-wrapper").locator("#firstName");
+        assertThat(firstName).isVisible();
+
         // Filtering: keep only the label that contains "Female"
         assertThat(form.locator("label").filter(
                 new Locator.FilterOptions().setHasText("Female")
