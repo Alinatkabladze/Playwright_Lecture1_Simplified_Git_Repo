@@ -1,7 +1,7 @@
-package ge.tbc.testautomation.lecture3.steps;
+package ge.tbc.testautomation.lecture3.main.steps;
 
 import com.microsoft.playwright.Page;
-import ge.tbc.testautomation.lecture3.pages.ProductPage;
+import ge.tbc.testautomation.lecture3.main.pages.ProductPage;
 import io.qameta.allure.Step;
 
 import static com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat;
@@ -31,3 +31,4 @@ public class ProductSteps {
         return this;
     }
 }
+

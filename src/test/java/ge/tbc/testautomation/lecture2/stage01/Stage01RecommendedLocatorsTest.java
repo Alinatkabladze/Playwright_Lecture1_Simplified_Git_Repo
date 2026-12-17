@@ -18,6 +18,11 @@ public class Stage01RecommendedLocatorsTest extends BaseTest {
         assertThat(page.getByPlaceholder("Last Name")).isVisible();
         assertThat(page.getByRole(AriaRole.BUTTON,
                 new Page.GetByRoleOptions().setName("Submit"))).isVisible();
+        page.getByRole(AriaRole.HEADING,
+                new Page.GetByRoleOptions().setLevel(5)
+                        .setName("Student Registration Form")).isVisible();
+
+
     }
 
     @Test
@@ -27,7 +32,7 @@ public class Stage01RecommendedLocatorsTest extends BaseTest {
         assertThat(page.locator("header").first()).isVisible();
         assertThat(page.locator("main").first()).isVisible();
         assertThat(page.getByRole(AriaRole.LINK).first()).isVisible();
-        page.locator("app-cta-section")
+        page.locator("//app-cta-section")
                 .filter(new Locator.FilterOptions()
                         .setHasText("გახდი თიბისის მომხმარებელი 30 წამში"))
                 .getByRole(AriaRole.BUTTON,

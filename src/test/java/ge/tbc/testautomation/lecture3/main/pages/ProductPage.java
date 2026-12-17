@@ -1,4 +1,4 @@
-package ge.tbc.testautomation.lecture3.pages;
+package ge.tbc.testautomation.lecture3.main.pages;
 
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Page;
@@ -18,4 +18,5 @@ public class ProductPage extends BasePage {
         this.notification = page.getByText("Success: You have added");
     }
 }
+
 

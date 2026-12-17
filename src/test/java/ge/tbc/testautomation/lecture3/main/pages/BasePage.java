@@ -1,4 +1,4 @@
-package ge.tbc.testautomation.lecture3.pages;
+package ge.tbc.testautomation.lecture3.main.pages;
 
 import com.microsoft.playwright.Page;
 
@@ -10,4 +10,5 @@ public abstract class BasePage {
         this.page = page;
     }
 }
+
 

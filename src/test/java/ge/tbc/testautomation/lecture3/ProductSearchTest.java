@@ -1,6 +1,6 @@
 package ge.tbc.testautomation.lecture3;
 
-import ge.tbc.testautomation.lecture3.steps.HomeSteps;
+import ge.tbc.testautomation.lecture3.main.steps.HomeSteps;
 import io.qameta.allure.Description;
 import io.qameta.allure.Epic;
 import io.qameta.allure.Feature;
@@ -19,6 +19,7 @@ public class ProductSearchTest extends BaseTest {
         new HomeSteps(page)
                 .open()
                 .searchFor("iPhone")
+                .shouldShowSearchHeading("iPhone")
                 .shouldShowResults()
                 .shouldShowOnlyProductsContaining("iPhone");
     }
@@ -30,6 +31,7 @@ public class ProductSearchTest extends BaseTest {
         new HomeSteps(page)
                 .open()
                 .searchFor("iPhone")
+                .shouldShowSearchHeading("iPhone")
                 .shouldShowResults()
                 .openFirstProduct()
                 .shouldHaveName("iPhone")
