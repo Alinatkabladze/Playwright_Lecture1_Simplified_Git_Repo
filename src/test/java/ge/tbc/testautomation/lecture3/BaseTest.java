@@ -21,6 +21,7 @@ public abstract class BaseTest {
                 new BrowserType.LaunchOptions()
                         .setChannel("chrome")
                         .setHeadless(false)
+                        .setSlowMo(2000)
         );
     }
 
