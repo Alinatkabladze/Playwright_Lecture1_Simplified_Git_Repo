@@ -104,23 +104,35 @@ These live-website stages require internet access and may need selectors reviewe
 
 # Playwright with Java — Lecture 5: Network Interception & Debugging
 
-[Slides](docs/Playwright_04_Network_Interception_Debugging_Rebalanced_TBC.pptx) · [Examples](src/test/java/ge/tbc/testautomation/lecture5) · [Homework](docs/HOMEWORK_05.md)
+[Slides](docs/Playwright_05_Network_Interception_Debugging_TBC.pptx) · [Student guide](docs/Playwright_Inspector_Student_Guide.pdf) · [Examples](src/test/java/ge/tbc/testautomation/lecture5) · [Homework](docs/HOMEWORK_05.md)
 
-The slides say Lecture 4. This repository uses Lecture 5 because Lecture 4 covers browser interactions.
-The examples use installed Chrome. Stages 2–4 load the [live demo](https://demo.playwright.dev/api-mocking/) even when the fruits API is mocked.
+The examples use installed Chrome. Stages 1–4 load the [live demo](https://demo.playwright.dev/api-mocking/) even when the fruits API is mocked.
 
 | Stage | What to look for |
 | --- | --- |
-| 01 JavaScript | Pass a Java argument into `evaluate()` and read a browser value. |
+| 01 API mocking | Return Mango and Kiwi with `route.fulfill()` and check the list size and order. |
 | 02 Network events | Compare the GET and HTTP 200 logs with the visible list. |
 | 03 Routing | Compare `resume()`, mocked JSON, HTTP 500 and `abort()`. Only the resumed call reaches the real API. |
 | 04 Debugging | Capture screenshots, DOM snapshots and sources, including when the assertion fails. |
+| 05 Shopping | Search for an iPhone, add it to the cart and verify the quantity after reload. |
 
-Run all seven tests from the project root:
+Run all nine tests from the project root:
 
 ```bash
-mvn -Dtest=Stage01JavaScriptTest,Stage02NetworkEventsTest,Stage03RoutingTest,Stage04DebuggingTest test
+mvn -Dtest=Stage01ApiMockingTest,TbcHomepageMockingTest,Stage02NetworkEventsTest,Stage03RoutingTest,Stage04DebuggingTest,Stage05ShoppingTraceTest test
 ```
+
+### Stage 1: Which API should I mock?
+
+`page.route()` matches a request URL, not the page title. `FRUITS` is `**/api/v1/fruits`:
+`**` matches the URL prefix, including slashes. The fruits test supplies the entire response.
+
+1. Open [TBC's English homepage](https://tbcbank.ge/en) in Chrome. Open DevTools → Network → Fetch/XHR and reload.
+2. Search the network responses for **Advantages of Mobile Bank**. Confirm the JSON title in **Response**, then check **Headers** for the GET request URL, including `?locale=en-US`.
+3. Compare it with `CONTENT_URL` in [TbcHomepageMockingTest](src/test/java/ge/tbc/testautomation/lecture5/stage01/TbcHomepageMockingTest.java). The test registers the route before navigation, fetches the public JSON and substitutes a classroom title only in the test browser.
+4. Run `mvn -Dtest=TbcHomepageMockingTest -Dlecture5.pause=true test` to inspect the changed heading. If the live page changes, repeat steps 1–2 to check the URL and original title.
+
+### Stage 4: Trace Viewer
 
 Open the passing trace:
 
@@ -133,3 +145,14 @@ Open `target/traces/empty.zip` with the same viewer command. Compare the fruits 
 both responses are HTTP 200, but only one contains Strawberry. A longer timeout cannot fix missing data.
 
 For a live Inspector session, run `mvn -Dtest=Stage04DebuggingTest -Dlecture5.pause=true test` and select **Resume** to finish.
+
+### Longer visual demo: shopping cart
+
+Run `Stage05ShoppingTraceTest` in IntelliJ or use the commands below. This uses the [live demo store](https://ecommerce-playground.lambdatest.io/) without mocks and stops before checkout.
+
+```bash
+mvn -Dtest=Stage05ShoppingTraceTest test
+mvn exec:java -Dexec.mainClass=com.microsoft.playwright.CLI -Dexec.args="show-trace target/traces/shopping.zip"
+```
+
+Follow the six numbered steps in the test console. In Trace Viewer, select the Add to Cart click and find the `cart.add` POST in **Network**. Compare its response with the confirmation on screen, then inspect the cart snapshots before and after reload. Add `-Dlecture5.pause=true` to the test command to inspect the final cart live.

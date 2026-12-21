@@ -12,7 +12,7 @@ Do not use sleeps, forced clicks or test ordering to synchronize tests.
 
 ## 2. FruitObservationTest (2 tests)
 
-1. Pass an expected word from Java to `page.evaluate()` and check whether the rendered page contains it. Wait for visible content first.
+1. Before navigation, mock `**/api/v1/fruits` with `route.fulfill()` and return HTTP 200 with JSON containing Mango and Kiwi. Verify exactly two list items in that order. What changes if you reverse the response but keep the assertions?
 2. Log requests and responses. Capture `**/api/v1/fruits` with `waitForResponse` during navigation. Verify GET, HTTP 200 and a visible fruit. Explain why HTTP 200 alone is insufficient.
 
 ## 3. FruitRoutingTest (3 tests)
