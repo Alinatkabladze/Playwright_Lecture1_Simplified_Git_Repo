@@ -101,3 +101,35 @@ These live-website stages require internet access and may need selectors reviewe
 # Playwright with Java — Lecture 3: Page Objects, Steps and Allure
 
 [Allure student guide (Georgian)](docs/ALLURE_GE.md) — run `ProductSearchTest`, view results in the browser, or share a single HTML report on Windows and macOS.
+
+# Playwright with Java — Lecture 5: Network Interception & Debugging
+
+[Slides](docs/Playwright_04_Network_Interception_Debugging_Rebalanced_TBC.pptx) · [Examples](src/test/java/ge/tbc/testautomation/lecture5) · [Homework](docs/HOMEWORK_05.md)
+
+The slides say Lecture 4. This repository uses Lecture 5 because Lecture 4 covers browser interactions.
+The examples use installed Chrome. Stages 2–4 load the [live demo](https://demo.playwright.dev/api-mocking/) even when the fruits API is mocked.
+
+| Stage | What to look for |
+| --- | --- |
+| 01 JavaScript | Pass a Java argument into `evaluate()` and read a browser value. |
+| 02 Network events | Compare the GET and HTTP 200 logs with the visible list. |
+| 03 Routing | Compare `resume()`, mocked JSON, HTTP 500 and `abort()`. Only the resumed call reaches the real API. |
+| 04 Debugging | Capture screenshots, DOM snapshots and sources, including when the assertion fails. |
+
+Run all seven tests from the project root:
+
+```bash
+mvn -Dtest=Stage01JavaScriptTest,Stage02NetworkEventsTest,Stage03RoutingTest,Stage04DebuggingTest test
+```
+
+Open the passing trace:
+
+```bash
+mvn exec:java -Dexec.mainClass=com.microsoft.playwright.CLI -Dexec.args="show-trace target/traces/strawberry.zip"
+```
+
+For an **intentional failure**, run `mvn -Dtest=Stage04DebuggingTest -Dlecture5.empty=true test`.
+Open `target/traces/empty.zip` with the same viewer command. Compare the fruits response body and the DOM after navigation:
+both responses are HTTP 200, but only one contains Strawberry. A longer timeout cannot fix missing data.
+
+For a live Inspector session, run `mvn -Dtest=Stage04DebuggingTest -Dlecture5.pause=true test` and select **Resume** to finish.
