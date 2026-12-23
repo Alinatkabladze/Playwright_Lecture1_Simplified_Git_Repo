@@ -7,6 +7,14 @@
 
 For now, run sequentially in Chromium. The goal is to translate a manual E2E scenario into a TestNG class whose results you can compare with Zephyr step by step.
 
+### TestNG 1 — live demos
+
+Right-click each file in IntelliJ and select **Run**. Run the Java classes as a whole.
+
+1. [Stage01LifecycleAndGroupsTest](src/test/java/ge/tbc/testautomation/testng1/Stage01LifecycleAndGroupsTest.java) — watch the lifecycle logs for one default check and three `@DataProvider` rows. Each invocation gets a fresh page. No website required.
+2. [testng1-groups.xml](src/test/resources/testng1-groups.xml) — compare smoke (1 invocation) with regression (4). The default check belongs to both groups, so it runs twice across the suite.
+3. [OpenIPhoneFromSearchTest](src/test/java/ge/tbc/testautomation/testng1/OpenIPhoneFromSearchTest.java) — two dependent Zephyr steps share one guest session on the live demo store. Compare this with the fresh page per invocation in demo 1.
+
 ### First run
 
 Open this Maven project in IntelliJ IDEA with JDK 17+. From the directory containing `pom.xml`, run:

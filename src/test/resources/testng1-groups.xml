@@ -1,0 +1,23 @@
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<suite name="TestNG 1 - Compare group selections">
+    <test name="Smoke - default quantity only">
+        <groups>
+            <run>
+                <include name="smoke"/>
+            </run>
+        </groups>
+        <classes>
+            <class name="ge.tbc.testautomation.testng1.Stage01LifecycleAndGroupsTest"/>
+        </classes>
+    </test>
+    <test name="Regression - default and boundary quantities">
+        <groups>
+            <run>
+                <include name="regression"/>
+            </run>
+        </groups>
+        <classes>
+            <class name="ge.tbc.testautomation.testng1.Stage01LifecycleAndGroupsTest"/>
+        </classes>
+    </test>
+</suite>
