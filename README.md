@@ -5,9 +5,32 @@
 | TestNG 1 | Lifecycle, Groups & Data-Driven Testing |
 | TestNG 2 | Parallel & Cross-Browser Execution |
 
-For now, run sequentially in Chromium. The goal is to translate a manual E2E scenario into a TestNG class whose results you can compare with Zephyr step by step.
+### TestNG 1 — start without a browser
 
-### TestNG 1 — live demos
+Open the Maven project with JDK 17+. TestNG and Surefire are already in [pom.xml](pom.xml). Right-click each class in IntelliJ and select **Run**. Watch the console and compare it with the TestNG result tree.
+
+| PDF pages | Demo | Ask students to predict |
+|---|---|---|
+| 5–6 | [LifecycleTest](src/test/java/ge/tbc/testautomation/testng1/basics/LifecycleTest.java) | Which hooks repeat for each method? Which surround the entire `catalog` group? |
+| 7 | [OrderingTest](src/test/java/ge/tbc/testautomation/testng1/basics/OrderingTest.java) | If the store check fails, which methods still run? Compare `priority`, dependencies, `alwaysRun` and `enabled`. |
+| 8 | [DataDrivenTest](src/test/java/ge/tbc/testautomation/testng1/basics/DataDrivenTest.java) | How do three data rows differ from `invocationCount = 3`? Why does parsing `three` pass the test? |
+| 9, 11–12 | [testng1-basics.xml](src/test/resources/testng1-basics.xml) | Why does the second selection omit the export even though it belongs to `smoke`? Why does the currency change from USD to GEL? |
+| 10 | [RetryTest](src/test/java/ge/tbc/testautomation/testng1/basics/RetryTest.java) | Why are there two attempts but only one successful test? Would an assertion failure retry? |
+
+Run these from the project root. The XML suite is opt-in so it does not replace the other lectures' Maven runs.
+
+```bash
+mvn test -Dtest=LifecycleTest
+mvn test -Dtest=LifecycleTest -Dgroups=smoke -DexcludedGroups=slow
+mvn test -Dsurefire.suiteXmlFiles=src/test/resources/testng1-basics.xml
+mvn test -Dtest=RetryTest
+```
+
+The suite runs **16 invocations**: 2 catalog + 1 fast smoke + 5 ordering + 8 data examples. `@BeforeTest` runs for each XML `<test>` containing `LifecycleTest`, not for every Java `@Test`. Run `RetryTest` separately: its first simulated timeout is retried once. Assertion failures are not retried.
+
+**Intentional failure:** run `mvn test -Dtest=OrderingTest -Ddemo.storeOffline=true`. Expect 1 failure, 2 skipped dependencies and 2 passes. The independent catalog check and the summary still run. The disabled checkout is not counted. Remove the flag to restore the passing run.
+
+### TestNG 1 — apply the concepts in Playwright
 
 Right-click each file in IntelliJ and select **Run**. Run the Java classes as a whole.
 

@@ -1,0 +1,29 @@
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<suite name="TestNG 1 - Getting started">
+    <parameter name="currency" value="GEL"/>
+
+    <test name="Full catalog">
+        <classes>
+            <class name="ge.tbc.testautomation.testng1.basics.LifecycleTest"/>
+        </classes>
+    </test>
+
+    <test name="Fast smoke checks">
+        <groups>
+            <run>
+                <include name="smoke"/>
+                <exclude name="slow"/>
+            </run>
+        </groups>
+        <classes>
+            <class name="ge.tbc.testautomation.testng1.basics.LifecycleTest"/>
+        </classes>
+    </test>
+
+    <test name="Test attributes and data">
+        <classes>
+            <class name="ge.tbc.testautomation.testng1.basics.OrderingTest"/>
+            <class name="ge.tbc.testautomation.testng1.basics.DataDrivenTest"/>
+        </classes>
+    </test>
+</suite>
