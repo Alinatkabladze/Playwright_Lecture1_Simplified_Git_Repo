@@ -1,4 +1,92 @@
-# Playwright with Java — Lecture 1 (simplified)
+# TestNG and Test Organization — Getting Started
+
+| Session | Topic |
+|---|---|
+| TestNG 1 | Lifecycle, Groups, Dependencies & TBC Standard |
+| TestNG 2 (planned) | Data-Driven Testing, Retry, Parallel & Cross-Browser Execution |
+
+**TestNG 1 slides:** [PowerPoint · 14 slides](docs/TestNG_01_TBC.pptx) · [Zephyr scenario CSV](docs/Zephyr_OpenIPhoneFromSearch.csv)
+
+Earlier 12-slide version: [PDF](docs/TestNG_01_TBC.pdf) · [HTML](docs/TestNG_01_TBC.html)
+
+### TestNG 1 — start without a browser
+
+Open the Maven project with JDK 17+. TestNG and Surefire are already in [pom.xml](pom.xml). Right-click each class in IntelliJ and select **Run**. Watch the console and compare it with the TestNG result tree.
+
+| Slides | Demo | Ask students to predict |
+|---|---|---|
+| 5–6 | [LifecycleTest](src/test/java/ge/tbc/testautomation/testng1/basics/LifecycleTest.java) | Which hooks repeat for each method? Which surround the entire `catalog` group? |
+| 7–8 | [OrderingTest](src/test/java/ge/tbc/testautomation/testng1/basics/OrderingTest.java) | If the store check fails, which methods still run? Compare `priority`, dependencies, `alwaysRun` and `enabled`. |
+| 9 | [testng1-basics.xml](src/test/resources/testng1-basics.xml) | Why does the second selection omit the export even though it belongs to `smoke`? |
+
+Run these from the project root. The XML suite is opt-in so it does not replace the other lectures' Maven runs.
+
+```bash
+mvn test -Dtest=LifecycleTest
+mvn test -Dtest=LifecycleTest -Dgroups=smoke -DexcludedGroups=slow
+mvn test -Dsurefire.suiteXmlFiles=src/test/resources/testng1-basics.xml
+```
+
+The suite runs **8 invocations**: 2 catalog + 1 fast smoke + 5 ordering. `@BeforeTest` runs for each XML `<test>` containing `LifecycleTest`, not for every Java `@Test`.
+
+**Intentional failure:** run `mvn test -Dtest=OrderingTest -Ddemo.storeOffline=true`. Expect 1 failure, 2 skipped dependencies and 2 passes. The independent catalog check and the summary still run. The disabled checkout is not counted. Remove the flag to restore the passing run.
+
+### TestNG 1 — apply the concepts in Playwright
+
+Right-click each file in IntelliJ and select **Run**. Run the Java classes as a whole.
+
+**Slides 10–14 · TBC Standard:** Follow Tests → Steps → Pages. Slide 12 recreates the Zephyr view from the CSV. Slides 13–14 map its two steps to two dependent tests sharing one guest session.
+
+1. [Stage01LifecycleAndGroupsTest](src/test/java/ge/tbc/testautomation/testng1/Stage01LifecycleAndGroupsTest.java) — check the default quantity and verify that six exceeds the maximum of five. Each check gets a fresh page. No website required.
+2. [testng1-groups.xml](src/test/resources/testng1-groups.xml) — compare smoke (1 invocation) with regression (2). The default check belongs to both groups, so it runs twice across the suite.
+3. [OpenIPhoneFromSearchTest](src/test/java/ge/tbc/testautomation/testng1/OpenIPhoneFromSearchTest.java) — two dependent Zephyr steps share one guest session on the live demo store. Compare this with the fresh page per invocation in demo 1.
+
+### First run
+
+Open this Maven project in IntelliJ IDEA with JDK 17+. From the directory containing `pom.xml`, run:
+
+```bash
+mvn exec:java -Dexec.mainClass=com.microsoft.playwright.CLI -Dexec.args="install chromium"
+mvn -Dtest=Stage06TestNGLifecycleTest test
+```
+
+If `mvn` is unavailable, use IntelliJ's Maven tool window → Execute Maven Goal and omit `mvn` from each command.
+
+Open [Stage06TestNGLifecycleTest](src/test/java/ge/tbc/testautomation/lecture1/stage06/Stage06TestNGLifecycleTest.java). Identify what runs once per class and what runs before each method. Why would creating a fresh browser context before every step break a shopping cart scenario?
+
+### Assignment — TBC scenario approach
+
+Write **three distinct E2E scenarios in Zephyr first**, then automate all three using Java, TestNG and Playwright. Choose complete journeys with different outcomes, not three inputs for the same journey. For example: add a product and verify it survives a reload, update a quantity and verify the subtotal, or remove the last item and verify the empty cart.
+
+**One Zephyr scenario = one Java class. One Zephyr step = one TestNG `@Test` method.** A step may contain several Playwright actions. Name each method after the action and assert its expected result in that method.
+
+#### Worked example: open the matching iPhone details from search results
+
+- **Java class:** `OpenIPhoneFromSearchTest`
+- **Objective:** Verify that selecting a search result opens the correct product.
+- **Precondition:** A guest is on the [demo store](https://ecommerce-playground.lambdatest.io/) homepage and iPhone is in the catalog.
+
+| # | Step | Test Data | Expected Result | Java `@Test` method |
+|---|---|---|---|---|
+| 1 | Search for the product | `iPhone` | Results include a product named iPhone. | `searchForIPhone()` |
+| 2 | Open the matching result | Product name: `iPhone` | The product details heading reads iPhone. | `openIPhoneDetails()` |
+
+#### Keep the scenario together
+
+- Use `@BeforeClass` to establish the precondition with a fresh context and page for each scenario. Reuse them across its steps. Avoid setups that reset the page in `@BeforeMethod`.
+- Link dependent steps with `dependsOnMethods`. Here, `openIPhoneDetails` depends on `searchForIPhone`. If search fails, TestNG skips the dependent step. Do not rely on method order or `priority` alone.
+- Keep reusable interactions in Steps and Pages. Setup, cleanup and helpers are not Zephyr steps.
+- Release scenario resources in `@AfterClass(alwaysRun = true)`. Each class must run without relying on another scenario's state.
+
+#### Submission checklist
+
+- [ ] Three Zephyr scenarios with descriptive names, Objective and Precondition where applicable. Complete Step, Test Data and Expected Result for every row; use `N/A` when no input is needed.
+- [ ] Three clearly named Java classes. Include the corresponding Zephyr key in each class description or comment. Match the number of `@Test` methods to the Zephyr step count.
+- [ ] Run each class separately, then all three sequentially. Include TestNG results and Zephyr links in your pull request.
+
+---
+
+## Playwright with Java — Lecture 1 (simplified)
 
 Java 17+ · Maven · Playwright Java · TestNG
 

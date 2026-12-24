@@ -1,0 +1,26 @@
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<suite name="TestNG 1 - Getting started">
+    <test name="Full catalog">
+        <classes>
+            <class name="ge.tbc.testautomation.testng1.basics.LifecycleTest"/>
+        </classes>
+    </test>
+
+    <test name="Fast smoke checks">
+        <groups>
+            <run>
+                <include name="smoke"/>
+                <exclude name="slow"/>
+            </run>
+        </groups>
+        <classes>
+            <class name="ge.tbc.testautomation.testng1.basics.LifecycleTest"/>
+        </classes>
+    </test>
+
+    <test name="Ordering and dependencies">
+        <classes>
+            <class name="ge.tbc.testautomation.testng1.basics.OrderingTest"/>
+        </classes>
+    </test>
+</suite>
