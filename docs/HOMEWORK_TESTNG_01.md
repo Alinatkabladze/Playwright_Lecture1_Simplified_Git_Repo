@@ -1,77 +1,69 @@
-# TestNG 1 homework — Lifecycle, groups and the TBC Scenario Standard
+# TestNG Homework 1: Lifecycle, Groups & the TBC Scenario Standard
 
-**3 tasks · 100 points** | [Lecture slides](TestNG-Getting-Started_TBC.pdf) | [Zephyr example](Zephyr_OpenIPhoneFromSearch.csv)
+**3 tasks · 5 test classes · 60 points · Estimated time: 2–3 hours**
 
-Use your private `playwright-homework` repository. Create branch `homework-testng-01` and package `ge.tbc.testautomation.testng1`. Keep earlier assignments intact. Use Java 17+, Maven and TestNG. Only Task 3 requires Playwright.
+The store is out of stock. Should the price check still run? Should the test try to add the product to the cart? Use TestNG to show which checks run, which are skipped and when browser state must be shared.
 
-## 1. Select checks with groups and XML — 25 points
+## Setup
 
-Create `CatalogGroupsTest`. Use a small in-memory catalog with at least two products. Write three independent checks with real assertions:
+- Create branch `homework-testng-01` in your private `playwright-homework` repository. Preserve previous work. Use package `ge.tbc.testautomation.testng1`, Java 17+, Maven and TestNG.
+- Run A and B locally without a browser. For C, reuse your Playwright framework and follow Tests → Steps → Pages.
+- Use Playwright assertions for UI state. No fixed sleeps or forced clicks. Keep each scenario independent of the others.
 
-| Check | Groups |
-|---|---|
-| The catalog is not empty. | `smoke`, `regression` |
-| Every product has a positive price. | `regression` |
-| The exported list contains every product name exactly once. | `smoke`, `regression`, `slow` |
+## A. Select catalog checks with XML · 15 points
 
-Use `slow` as a label only. Do not add a delay. Log the XML test name in `@BeforeTest` and the method name in `@BeforeMethod` and `@AfterMethod`. Make the hooks run even when filtering by group.
+Create `CatalogGroupsTest` with at least two products in memory. Write one independent test per check.
 
-Create `src/test/resources/testng1-catalog.xml` with two `<test>` selections for this class:
+**1. Catalog availability.** Verify that the catalog is not empty. Assign `smoke` and `regression`.
 
-1. **Fast smoke:** include `smoke`, exclude `slow`.
-2. **Full regression:** include `regression`.
+**2. Product prices.** Verify that every product has a positive price. Assign only `regression`.
 
-**Verify:** The suite runs 1 + 3 = **4 invocations**. In your PR, explain why one method runs twice and how many times each hook runs.
+**3. Catalog export.** Verify that the export contains every product name exactly once. Assign `smoke`, `regression` and `slow`. Use `slow` as a label, not a delay.
 
-**Grading:** assertions 10 · lifecycle logs 5 · XML filtering and explanation 10.
+- Log the XML test name in `@BeforeTest` and the method name in `@BeforeMethod` and `@AfterMethod`. Make sure the hooks run under both group filters.
+- Create `src/test/resources/testng1-catalog.xml` with two `<test>` blocks. **Fast smoke** includes `smoke` and excludes `slow`. **Full regression** includes `regression`.
+- Verify **4 invocations**: one in fast smoke and three in regression. Explain why one check runs twice, why the export runs only once and how often each hook runs.
 
-## 2. Predict a dependency failure — 25 points
+## B. Compare two checkout runs · 15 points
 
-Create `CheckoutFlowTest` with five methods. Simulate checkout locally; no website is needed.
+Create `CheckoutFlowTest` with five `@Test` methods. Simulate checkout in memory.
 
-| Method | Requirement |
-|---|---|
-| `checkStock` | Belongs to `preflight`. Fail an assertion only when the JVM property `demo.outOfStock` is `true`. |
-| `checkPrice` | Also belongs to `preflight`. Independently verify a positive price. |
-| `addToCart` | Depend on the entire `preflight` group. Add one item and verify the count. |
-| `viewCart` | Depend on `addToCart`. Verify the item in the cart. |
-| `printSummary` | Depend on `viewCart`, but use `alwaysRun = true` to print the cart count even if checkout stops. |
+**4. Normal checkout.** Run the class with stock available. Verify **5 passed**.
 
-Run the class normally, then run it with `-Ddemo.outOfStock=true`. Keep both reports. Restore the normal run before submission.
+- Put `checkStock` and `checkPrice` in `preflight`. Check availability and a positive price independently.
+- Make `addToCart` depend on the entire group. Add one item and verify the count. Make `viewCart` depend on `addToCart` and verify the item in the cart.
+- Make `printSummary` depend on `viewCart`. Use `alwaysRun = true` to print the cart count even when checkout stops.
 
-**Verify:** Normal run: **5 passed**. Simulated outage: **2 passed, 1 failed, 2 skipped**. Identify the skipped methods and explain why `priority` alone would not produce this result.
+**5. Out of stock.** Run the same class with `-Ddemo.outOfStock=true`. Only the stock assertion should fail. Verify **2 passed, 1 failed, 2 skipped**. Identify the skipped methods and explain why `priority` alone would not produce this result. Save both reports and remove the flag before the final run.
 
-**Grading:** group and method dependencies 10 · summary behavior 5 · both reports and explanation 10.
+## C. Automate Zephyr scenarios using the TBC Standard · 30 points
 
-## 3. TBC Scenario Standard — Zephyr to Playwright — 50 points
+Write the following three cases in Zephyr **before** automating them on the [demo store](https://ecommerce-playground.lambdatest.io/). Start each case as a guest with an empty cart. Choose an in-stock product that can be added individually.
 
-Write **three distinct scenarios in Zephyr first**, then automate them on the [demo store](https://ecommerce-playground.lambdatest.io/). These are the three scenarios from the lecture assignment, not three additional cases.
+**6. CartPersistenceTest.** Add one product and open the cart. Verify its name and quantity. Reload the page and verify that the same product remains with quantity 1.
 
-| Java class | Journey | Required final check |
-|---|---|---|
-| `CartPersistenceTest` | Add one product, open the cart and reload. | The same product remains with quantity 1. |
-| `CartQuantityUpdateTest` | Add one product, record its unit price, change quantity to 2 and apply the update. | Quantity is 2 and the product row total equals twice the unit price. |
-| `RemoveLastCartItemTest` | Add a single product, open the cart and remove it. | The product row disappears and the empty-cart message appears. |
+**7. CartQuantityUpdateTest.** Add one product and record its unit price. Change the quantity to 2 and apply the update. Verify the new quantity and check that the product row total equals twice the original unit price.
 
-Choose an in-stock product that can be added individually. Each scenario starts as a guest with an empty cart. Do not reuse another scenario's cart.
+**8. RemoveLastCartItemTest.** Add one product and open the cart. Verify that it is the only item. Remove it and check that its row disappears and the empty-cart message appears.
 
-### Map each case to Java
+## Scenario rules · part of task C
 
-1. Give each case a **Name**, **Objective** and **Precondition**. Write **Step**, **Test Data** and **Expected Result** for every row. Use `N/A` when no input is needed. See the [worked example](Zephyr_OpenIPhoneFromSearch.csv) and slides 12–13.
-2. **One Zephyr scenario = one Java class.** Put its actual case key in the class comment or `@ZephyrScenario`. Do not copy the classroom placeholder.
-3. **One Zephyr step = one `@Test` method.** Name the method after the action and assert that row's expected result inside it. A step can involve several browser actions.
-4. Create a fresh context and page in `@BeforeClass`. Share them across that scenario's steps. Use `dependsOnMethods` so a failed prerequisite skips later steps. Do not reset the page in `@BeforeMethod`.
-5. Follow **Tests → Steps → Pages**. Reuse earlier cart helpers where possible. Use Playwright assertions for UI state, not fixed sleeps. Release resources in `@AfterClass(alwaysRun = true)`. Setup, helpers and cleanup are not Zephyr steps.
-
-**Verify:** Run each scenario class alone, then all three sequentially. Each must pass without relying on class order. The number of `@Test` methods in each class must match its Zephyr row count.
-
-**Grading:** complete Zephyr cases and keys 10 · step mapping and dependencies 10 · isolation and cleanup 10 · three verified business outcomes 15 · Tests → Steps → Pages 5.
+- **Write the case.** Include Name, Objective and Precondition. Complete Step, Test Data and Expected Result for every row. Use `N/A` when no input is needed. See slides 12–13 and the [Zephyr example](Zephyr_OpenIPhoneFromSearch.csv).
+- **One scenario = one Java class.** Include the real case key in a class comment or `@ZephyrScenario`. Create a fresh context and page in `@BeforeClass`. Share them only within that scenario.
+- **One step = one `@Test` method.** Name the method after the action and assert the expected result in that method. A single step may involve several Playwright actions. Link dependent steps with `dependsOnMethods`.
+- **Keep the session open between steps.** Do not reset the page in `@BeforeMethod`. Close resources in `@AfterClass(alwaysRun = true)`. Setup, helpers and cleanup are not Zephyr steps.
 
 ## Submission checklist
 
-- [ ] Open a pull request from `homework-testng-01` with the five Java test classes, supporting Steps/Pages and XML suite.
-- [ ] Include reproducible run commands, Task 1 logs and both Task 2 reports. Label the intentional failure clearly.
-- [ ] Answer the questions in Tasks 1 and 2.
-- [ ] Include three Zephyr links, corresponding Java class names and results for the individual and sequential scenario runs.
-- [ ] Confirm the default run passes. Attach evidence to the PR rather than committing generated reports.
+- Run each scenario class alone, then all three sequentially. Verify that each class has one test method per Zephyr row and passes regardless of class order.
+- Open a pull request from `homework-testng-01`. Include the five test classes, supporting Steps and Pages, XML suite and reproducible run instructions.
+- Attach the logs from A, both reports from B and the requested explanations. Label the intentional failure clearly. Confirm the default run passes.
+- Include the three Zephyr links with their class names and results for the individual and sequential runs. Keep generated reports out of Git.
 
+## Grading · 60 points
+
+- **A · 15** — Assertions (6); lifecycle logs (3); XML filtering and explanation (6).
+- **B · 15** — Group and method dependencies (6); summary behavior (3); both reports and explanation (6).
+- **C · 30** — Complete Zephyr cases and keys (6); step mapping and dependencies (6); isolation and cleanup (6); three verified cart outcomes (9); Tests → Steps → Pages (3).
+
+[Lecture slides](TestNG-Getting-Started_TBC.pdf) · [TestNG](https://testng.org/) · [Playwright assertions](https://playwright.dev/java/docs/test-assertions) · [Browser contexts](https://playwright.dev/java/docs/browser-contexts)

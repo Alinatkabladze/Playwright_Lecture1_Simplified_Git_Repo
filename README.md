@@ -7,7 +7,7 @@
 
 **TestNG 1 slides:** [Getting Started · PDF · 14 slides](docs/TestNG-Getting-Started_TBC.pdf) · [Zephyr scenario CSV](docs/Zephyr_OpenIPhoneFromSearch.csv)
 
-**[TestNG 1 homework · 100 points](docs/HOMEWORK_TESTNG_01.md)** — lifecycle and XML groups, dependencies, and the TBC Scenario Standard.
+**[TestNG 1 homework · 60 points](docs/HOMEWORK_TESTNG_01.md)** — lifecycle and XML groups, dependencies, and the TBC Scenario Standard.
 
 Earlier versions: [PowerPoint](docs/TestNG_01_TBC.pptx) · [PDF](docs/TestNG_01_TBC.pdf) · [HTML](docs/TestNG_01_TBC.html)
 
@@ -56,7 +56,7 @@ If `mvn` is unavailable, use IntelliJ's Maven tool window → Execute Maven Goal
 
 Open [Stage06TestNGLifecycleTest](src/test/java/ge/tbc/testautomation/lecture1/stage06/Stage06TestNGLifecycleTest.java). Identify what runs once per class and what runs before each method. Why would creating a fresh browser context before every step break a shopping cart scenario?
 
-### Homework Task 3 — TBC Scenario Standard
+### Homework Task C — TBC Scenario Standard
 
 Write **three distinct E2E scenarios in Zephyr first**, then automate all three using Java, TestNG and Playwright. The [homework](docs/HOMEWORK_TESTNG_01.md) specifies the three cart journeys: persistence after reload, quantity update and removal of the last item. The search example below illustrates the mapping, not an additional assignment.
 
