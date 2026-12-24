@@ -5,9 +5,11 @@
 | TestNG 1 | Lifecycle, Groups, Dependencies & TBC Standard |
 | TestNG 2 (planned) | Data-Driven Testing, Retry, Parallel & Cross-Browser Execution |
 
-**TestNG 1 slides:** [PowerPoint · 14 slides](docs/TestNG_01_TBC.pptx) · [Zephyr scenario CSV](docs/Zephyr_OpenIPhoneFromSearch.csv)
+**TestNG 1 slides:** [Getting Started · PDF · 14 slides](docs/TestNG-Getting-Started_TBC.pdf) · [Zephyr scenario CSV](docs/Zephyr_OpenIPhoneFromSearch.csv)
 
-Earlier 12-slide version: [PDF](docs/TestNG_01_TBC.pdf) · [HTML](docs/TestNG_01_TBC.html)
+**[TestNG 1 homework · 100 points](docs/HOMEWORK_TESTNG_01.md)** — lifecycle and XML groups, dependencies, and the TBC Scenario Standard.
+
+Earlier versions: [PowerPoint](docs/TestNG_01_TBC.pptx) · [PDF](docs/TestNG_01_TBC.pdf) · [HTML](docs/TestNG_01_TBC.html)
 
 ### TestNG 1 — start without a browser
 
@@ -16,8 +18,8 @@ Open the Maven project with JDK 17+. TestNG and Surefire are already in [pom.xml
 | Slides | Demo | Ask students to predict |
 |---|---|---|
 | 5–6 | [LifecycleTest](src/test/java/ge/tbc/testautomation/testng1/basics/LifecycleTest.java) | Which hooks repeat for each method? Which surround the entire `catalog` group? |
-| 7–8 | [OrderingTest](src/test/java/ge/tbc/testautomation/testng1/basics/OrderingTest.java) | If the store check fails, which methods still run? Compare `priority`, dependencies, `alwaysRun` and `enabled`. |
-| 9 | [testng1-basics.xml](src/test/resources/testng1-basics.xml) | Why does the second selection omit the export even though it belongs to `smoke`? |
+| 7 | [OrderingTest](src/test/java/ge/tbc/testautomation/testng1/basics/OrderingTest.java) | If the store check fails, which methods still run? Compare `priority`, dependencies, `alwaysRun` and `enabled`. |
+| 9–11 | [testng1-basics.xml](src/test/resources/testng1-basics.xml) | Why does the second selection omit the export even though it belongs to `smoke`? |
 
 Run these from the project root. The XML suite is opt-in so it does not replace the other lectures' Maven runs.
 
@@ -35,7 +37,7 @@ The suite runs **8 invocations**: 2 catalog + 1 fast smoke + 5 ordering. `@Befor
 
 Right-click each file in IntelliJ and select **Run**. Run the Java classes as a whole.
 
-**Slides 10–14 · TBC Standard:** Follow Tests → Steps → Pages. Slide 12 recreates the Zephyr view from the CSV. Slides 13–14 map its two steps to two dependent tests sharing one guest session.
+**Slides 12–13 · TBC Standard:** Follow Tests → Steps → Pages. Slide 12 explains the scenario rules. Slide 13 shows the reconstructed Zephyr case and maps its two steps to dependent tests sharing one guest session.
 
 1. [Stage01LifecycleAndGroupsTest](src/test/java/ge/tbc/testautomation/testng1/Stage01LifecycleAndGroupsTest.java) — check the default quantity and verify that six exceeds the maximum of five. Each check gets a fresh page. No website required.
 2. [testng1-groups.xml](src/test/resources/testng1-groups.xml) — compare smoke (1 invocation) with regression (2). The default check belongs to both groups, so it runs twice across the suite.
@@ -54,9 +56,9 @@ If `mvn` is unavailable, use IntelliJ's Maven tool window → Execute Maven Goal
 
 Open [Stage06TestNGLifecycleTest](src/test/java/ge/tbc/testautomation/lecture1/stage06/Stage06TestNGLifecycleTest.java). Identify what runs once per class and what runs before each method. Why would creating a fresh browser context before every step break a shopping cart scenario?
 
-### Assignment — TBC scenario approach
+### Homework Task 3 — TBC Scenario Standard
 
-Write **three distinct E2E scenarios in Zephyr first**, then automate all three using Java, TestNG and Playwright. Choose complete journeys with different outcomes, not three inputs for the same journey. For example: add a product and verify it survives a reload, update a quantity and verify the subtotal, or remove the last item and verify the empty cart.
+Write **three distinct E2E scenarios in Zephyr first**, then automate all three using Java, TestNG and Playwright. The [homework](docs/HOMEWORK_TESTNG_01.md) specifies the three cart journeys: persistence after reload, quantity update and removal of the last item. The search example below illustrates the mapping, not an additional assignment.
 
 **One Zephyr scenario = one Java class. One Zephyr step = one TestNG `@Test` method.** A step may contain several Playwright actions. Name each method after the action and assert its expected result in that method.
 
