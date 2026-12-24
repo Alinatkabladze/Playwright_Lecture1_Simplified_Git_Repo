@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>TestNG 1 · Test organization</title>
+<style>
+@page { size: 1280px 720px; margin: 0 }
+body { margin: 0; font: 30px/1.45 Helvetica, sans-serif; color: #102e49; counter-reset: slide; print-color-adjust: exact; -webkit-print-color-adjust: exact }
+section { position: relative; box-sizing: border-box; width: 1280px; height: 720px; padding: 72px 90px; border-top: 12px solid #00aeef; break-after: page; counter-increment: slide }
+section::after { content: 'TBC     /     TESTNG  01      •      ' counter(slide, decimal-leading-zero); position: absolute; bottom: 40px; right: 90px; font: bold 18px Helvetica; letter-spacing: 2px }
+section:first-of-type, section:nth-of-type(10) { background: #102e49; color: white }
+h1 { font-size: 58px; line-height: 1.12; margin: 24px 0 48px }
+small { color: #009ccc; font-weight: bold; letter-spacing: 2px; text-transform: uppercase }
+p { margin: 24px 0 }
+code { font: 0.88em Menlo, monospace }
+aside { margin-top: 42px; border-left: 6px solid #00aeef; padding: 10px 24px; font-weight: bold }
+@media screen { html { scroll-snap-type: y mandatory } section { margin: auto; scroll-snap-align: start } }
+</style>
+<section>
+  <small>Java + Playwright · Lecture 1</small>
+  <h1>TestNG and test organization</h1>
+  <p>When should a test start with a fresh page?</p>
+  <p>When should it continue from the previous step?</p>
+  <aside>Two examples: a shopping cart and a Zephyr search scenario.</aside>
+</section>
+<section>
+  <small>First run</small>
+  <h1>Start without a browser</h1>
+  <p>Open <code>LifecycleTest</code> in IntelliJ and run the whole class.</p>
+  <p>The result tree shows two tests: product search and catalog export.</p>
+  <p>The console also shows setup and cleanup. These hooks support the tests but do not count as separate checks.</p>
+  <aside>Find the first line that prints twice.</aside>
+</section>
+<section>
+  <small>Vocabulary</small>
+  <h1>Two meanings of “test”</h1>
+  <p><b>Java ·</b> <code>@Test</code> marks a method that TestNG can run.</p>
+  <p><b>XML ·</b> A <code>&lt;test&gt;</code> selects classes and can filter their methods by group.</p>
+  <p>A suite can select the same class twice with different filters.</p>
+  <aside>Which hook runs before each Java method: <code>@BeforeTest</code> or <code>@BeforeMethod</code>?</aside>
+</section>
+<section>
+  <small>Execution model</small>
+  <h1>Choose the scope of setup</h1>
+  <p><b>Suite → XML test → Class → Method</b></p>
+  <p>Open a browser once per class with <code>@BeforeClass</code>.</p>
+  <p>For independent checks, create a context and page in <code>@BeforeMethod</code>. Close the context in <code>@AfterMethod</code>.</p>
+  <aside>Close the browser in <code>@AfterClass(alwaysRun = true)</code>, even after a failed check.</aside>
+</section>
+<section>
+  <small>Demo · LifecycleTest</small>
+  <h1>Trace two catalog checks</h1>
+  <p><b>Once:</b> start the suite, XML test and class.</p>
+  <p><b>Twice:</b> <code>@BeforeMethod → @Test → @AfterMethod</code></p>
+  <p><b>Once:</b> finish the class, XML test and suite.</p>
+  <aside>Where would you reset a cart so that one check cannot affect the next?</aside>
+</section>
+<section>
+  <small>Demo · LifecycleTest</small>
+  <h1>Groups can overlap</h1>
+  <p><code>searchProducts</code> belongs to <b>catalog</b> and <b>smoke</b>.</p>
+  <p><code>exportCatalog</code> also belongs to <b>slow</b>.</p>
+  <p><code>@BeforeGroups("catalog")</code> runs before the first selected catalog check. <code>@AfterGroups</code> runs after the last one.</p>
+  <aside>Include smoke and exclude slow. Which check remains?</aside>
+</section>
+<section>
+  <small>Demo · OrderingTest</small>
+  <h1>Order is not a prerequisite</h1>
+  <p><b>Priority</b> schedules the store check before the catalog check. A failed store check does not block the catalog check.</p>
+  <p><b>Dependency:</b> adding a product requires the whole preflight group to pass. Viewing the cart requires a successful add.</p>
+  <aside>Simulate an outage with <code>-Ddemo.storeOffline=true</code>. Predict the result before running.</aside>
+</section>
+<section>
+  <small>Debrief · OrderingTest</small>
+  <h1>Read the failure report</h1>
+  <p><b>1 failed</b> · The store check detects the simulated outage.</p>
+  <p><b>2 skipped</b> · Add and view cart lost a prerequisite.</p>
+  <p><b>2 passed</b> · The catalog check is independent. The summary uses <code>alwaysRun = true</code>.</p>
+  <aside>Checkout has <code>enabled = false</code>. It is not one of the skips.</aside>
+</section>
+<section>
+  <small>Demo · testng1-basics.xml</small>
+  <h1>Count the suite invocations</h1>
+  <p><b>Full catalog · 2</b> — search and export.</p>
+  <p><b>Fast smoke · 1</b> — only search survives the slow exclusion.</p>
+  <p><b>Ordering and dependencies · 5</b> — run without the outage flag.</p>
+  <aside>8 invocations. Search runs twice because two XML selections include it.</aside>
+</section>
+<section>
+  <small>TBC Standard · Test organization</small>
+  <h1>Tests → Steps → Pages</h1>
+  <p><b>Tests</b> describe the scenario and the expected business outcome.</p>
+  <p><b>Steps</b> combine actions and checks into reusable operations, such as searching for a product.</p>
+  <p><b>Pages</b> locate controls and expose page interactions.</p>
+  <aside>One Zephyr scenario → one class. Each Zephyr step → one <code>@Test</code> method.</aside>
+</section>
+<section>
+  <small>Playwright · testng1-groups.xml</small>
+  <h1>Independent checks: fresh carts</h1>
+  <p><b>Smoke · 1</b> — the default quantity is one.</p>
+  <p><b>Regression · 2</b> — check the default, then verify that six is invalid when the maximum is five. Neither check needs the other.</p>
+  <p>Each invocation gets a new browser context and page.</p>
+  <aside>Run the suite. Count three fresh carts in the console.</aside>
+</section>
+<section>
+  <small>TBC Standard · OpenIPhoneFromSearchTest</small>
+  <h1>Dependent steps: one guest session</h1>
+  <p><b>Before class</b> · Open the store as a guest. Link the class to its Zephyr case with <code>@ZephyrScenario</code>.</p>
+  <p><b>Step 1</b> · Search for iPhone and check the matching results.</p>
+  <p><b>Step 2</b> · Open a match and check its name. Use <code>dependsOnMethods</code> because this step needs the search results.</p>
+  <aside>Keep the page across steps. Close the session after the class.</aside>
+</section>
+</html>

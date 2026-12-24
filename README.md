@@ -2,20 +2,22 @@
 
 | Session | Topic |
 |---|---|
-| TestNG 1 | Lifecycle, Groups & Data-Driven Testing |
-| TestNG 2 | Parallel & Cross-Browser Execution |
+| TestNG 1 | Lifecycle, Groups, Dependencies & TBC Standard |
+| TestNG 2 (planned) | Data-Driven Testing, Retry, Parallel & Cross-Browser Execution |
+
+**TestNG 1 slides:** [PowerPoint · 14 slides](docs/TestNG_01_TBC.pptx) · [Zephyr scenario CSV](docs/Zephyr_OpenIPhoneFromSearch.csv)
+
+Earlier 12-slide version: [PDF](docs/TestNG_01_TBC.pdf) · [HTML](docs/TestNG_01_TBC.html)
 
 ### TestNG 1 — start without a browser
 
 Open the Maven project with JDK 17+. TestNG and Surefire are already in [pom.xml](pom.xml). Right-click each class in IntelliJ and select **Run**. Watch the console and compare it with the TestNG result tree.
 
-| PDF pages | Demo | Ask students to predict |
+| Slides | Demo | Ask students to predict |
 |---|---|---|
 | 5–6 | [LifecycleTest](src/test/java/ge/tbc/testautomation/testng1/basics/LifecycleTest.java) | Which hooks repeat for each method? Which surround the entire `catalog` group? |
-| 7 | [OrderingTest](src/test/java/ge/tbc/testautomation/testng1/basics/OrderingTest.java) | If the store check fails, which methods still run? Compare `priority`, dependencies, `alwaysRun` and `enabled`. |
-| 8 | [DataDrivenTest](src/test/java/ge/tbc/testautomation/testng1/basics/DataDrivenTest.java) | How do three data rows differ from `invocationCount = 3`? Why does parsing `three` pass the test? |
-| 9, 11–12 | [testng1-basics.xml](src/test/resources/testng1-basics.xml) | Why does the second selection omit the export even though it belongs to `smoke`? Why does the currency change from USD to GEL? |
-| 10 | [RetryTest](src/test/java/ge/tbc/testautomation/testng1/basics/RetryTest.java) | Why are there two attempts but only one successful test? Would an assertion failure retry? |
+| 7–8 | [OrderingTest](src/test/java/ge/tbc/testautomation/testng1/basics/OrderingTest.java) | If the store check fails, which methods still run? Compare `priority`, dependencies, `alwaysRun` and `enabled`. |
+| 9 | [testng1-basics.xml](src/test/resources/testng1-basics.xml) | Why does the second selection omit the export even though it belongs to `smoke`? |
 
 Run these from the project root. The XML suite is opt-in so it does not replace the other lectures' Maven runs.
 
@@ -23,10 +25,9 @@ Run these from the project root. The XML suite is opt-in so it does not replace 
 mvn test -Dtest=LifecycleTest
 mvn test -Dtest=LifecycleTest -Dgroups=smoke -DexcludedGroups=slow
 mvn test -Dsurefire.suiteXmlFiles=src/test/resources/testng1-basics.xml
-mvn test -Dtest=RetryTest
 ```
 
-The suite runs **16 invocations**: 2 catalog + 1 fast smoke + 5 ordering + 8 data examples. `@BeforeTest` runs for each XML `<test>` containing `LifecycleTest`, not for every Java `@Test`. Run `RetryTest` separately: its first simulated timeout is retried once. Assertion failures are not retried.
+The suite runs **8 invocations**: 2 catalog + 1 fast smoke + 5 ordering. `@BeforeTest` runs for each XML `<test>` containing `LifecycleTest`, not for every Java `@Test`.
 
 **Intentional failure:** run `mvn test -Dtest=OrderingTest -Ddemo.storeOffline=true`. Expect 1 failure, 2 skipped dependencies and 2 passes. The independent catalog check and the summary still run. The disabled checkout is not counted. Remove the flag to restore the passing run.
 
@@ -34,8 +35,10 @@ The suite runs **16 invocations**: 2 catalog + 1 fast smoke + 5 ordering + 8 dat
 
 Right-click each file in IntelliJ and select **Run**. Run the Java classes as a whole.
 
-1. [Stage01LifecycleAndGroupsTest](src/test/java/ge/tbc/testautomation/testng1/Stage01LifecycleAndGroupsTest.java) — watch the lifecycle logs for one default check and three `@DataProvider` rows. Each invocation gets a fresh page. No website required.
-2. [testng1-groups.xml](src/test/resources/testng1-groups.xml) — compare smoke (1 invocation) with regression (4). The default check belongs to both groups, so it runs twice across the suite.
+**Slides 10–14 · TBC Standard:** Follow Tests → Steps → Pages. Slide 12 recreates the Zephyr view from the CSV. Slides 13–14 map its two steps to two dependent tests sharing one guest session.
+
+1. [Stage01LifecycleAndGroupsTest](src/test/java/ge/tbc/testautomation/testng1/Stage01LifecycleAndGroupsTest.java) — check the default quantity and verify that six exceeds the maximum of five. Each check gets a fresh page. No website required.
+2. [testng1-groups.xml](src/test/resources/testng1-groups.xml) — compare smoke (1 invocation) with regression (2). The default check belongs to both groups, so it runs twice across the suite.
 3. [OpenIPhoneFromSearchTest](src/test/java/ge/tbc/testautomation/testng1/OpenIPhoneFromSearchTest.java) — two dependent Zephyr steps share one guest session on the live demo store. Compare this with the fresh page per invocation in demo 1.
 
 ### First run

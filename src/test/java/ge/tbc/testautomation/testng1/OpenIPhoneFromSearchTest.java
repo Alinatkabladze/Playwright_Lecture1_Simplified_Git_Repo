@@ -10,6 +10,8 @@ import org.testng.annotations.AfterClass;
 import org.testng.annotations.BeforeClass;
 import org.testng.annotations.Test;
 
+// Classroom example: replace the partner-offer key with the iPhone case key before reporting.
+@ZephyrScenario("TBCWEB-T409")
 public class OpenIPhoneFromSearchTest {
     private Playwright playwright;
     private Browser browser;

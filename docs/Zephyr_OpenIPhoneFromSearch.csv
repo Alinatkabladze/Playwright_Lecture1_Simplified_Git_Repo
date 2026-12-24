@@ -1,0 +1,3 @@
+"Name","Objective","Precondition","Step","Test Data","Expected Result"
+"Open iPhone product details from search results","Verify that a guest can find iPhone and open a matching product from the results.","A guest has opened https://ecommerce-playground.lambdatest.io/ in a fresh browser session. The catalog contains iPhone.","Enter the product name in the search field and submit the search.","Search term: iPhone","The search heading shows iPhone. At least one product is visible and every result title contains iPhone."
+"","","","Select the first product title in the results.","First matching product: iPhone","The product details page opens and its main heading contains iPhone."

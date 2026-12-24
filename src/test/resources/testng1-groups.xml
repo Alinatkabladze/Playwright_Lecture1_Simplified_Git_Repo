@@ -10,7 +10,7 @@
             <class name="ge.tbc.testautomation.testng1.Stage01LifecycleAndGroupsTest"/>
         </classes>
     </test>
-    <test name="Regression - default and boundary quantities">
+    <test name="Regression - default and above-maximum quantities">
         <groups>
             <run>
                 <include name="regression"/>

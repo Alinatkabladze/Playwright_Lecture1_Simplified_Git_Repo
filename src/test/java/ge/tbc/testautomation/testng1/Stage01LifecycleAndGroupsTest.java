@@ -9,7 +9,6 @@ import org.testng.annotations.AfterClass;
 import org.testng.annotations.AfterMethod;
 import org.testng.annotations.BeforeClass;
 import org.testng.annotations.BeforeMethod;
-import org.testng.annotations.DataProvider;
 import org.testng.annotations.Test;
 
 import java.lang.reflect.Method;
@@ -42,16 +41,10 @@ public class Stage01LifecycleAndGroupsTest {
         assertThat(page.getByLabel("Quantity")).hasValue("1");
     }
 
-    @DataProvider(name = "quantities")
-    public Object[][] quantities() {
-        return new Object[][]{{"0", false}, {"5", true}, {"6", false}};
-    }
-
-    @Test(groups = "regression", dataProvider = "quantities")
-    public void validateQuantity(String value, boolean valid) {
-        System.out.println("Quantity: " + value + ", expected valid: " + valid);
-        page.getByLabel("Quantity").fill(value);
-        assertThat(page.locator(valid ? "input:valid" : "input:invalid")).isVisible();
+    @Test(groups = "regression")
+    public void quantityAboveFiveIsInvalid() {
+        page.getByLabel("Quantity").fill("6");
+        assertThat(page.locator("input:invalid")).isVisible();
     }
 
     @AfterMethod(alwaysRun = true)
@@ -67,3 +60,4 @@ public class Stage01LifecycleAndGroupsTest {
         if (playwright != null) playwright.close();
     }
 }
+
