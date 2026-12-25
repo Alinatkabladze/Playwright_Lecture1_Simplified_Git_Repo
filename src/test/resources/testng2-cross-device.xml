@@ -1,0 +1,16 @@
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<suite name="Cross-device">
+    <parameter name="browser" value="chromium"/>
+    <test name="Desktop">
+        <parameter name="device" value="desktop"/>
+        <classes><class name="ge.tbc.testautomation.testng2.CrossPlatformSearchTest"/></classes>
+    </test>
+    <test name="Tablet">
+        <parameter name="device" value="tablet"/>
+        <classes><class name="ge.tbc.testautomation.testng2.CrossPlatformSearchTest"/></classes>
+    </test>
+    <test name="Mobile">
+        <parameter name="device" value="mobile"/>
+        <classes><class name="ge.tbc.testautomation.testng2.CrossPlatformSearchTest"/></classes>
+    </test>
+</suite>

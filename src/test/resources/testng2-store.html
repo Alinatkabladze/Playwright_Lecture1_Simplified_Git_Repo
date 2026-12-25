@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lecture 2 | Practice store</title>
+<style>
+  body { margin: 5vw; font: 18px system-ui; color: #102e49; }
+  form { display: flex; gap: 12px; max-width: 640px; }
+  input, button, h4 { padding: 14px; border: 1px solid #91b9cf; border-radius: 8px; font: inherit; }
+  input { flex: 1; min-width: 0; }
+  button { background: #102e49; color: white; }
+  section { display: grid; gap: 12px; grid-template-columns: repeat(3, 1fr); }
+  h4 { background: #edf8ff; }
+  a { color: #006592; }
+  @media (max-width: 960px) { section { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 600px) { section { grid-template-columns: 1fr; } form { flex-direction: column; } }
+</style>
+<h1>Practice store</h1>
+<form>
+  <input type="search" aria-label="Product name" placeholder="Search For Products" required>
+  <button>Search</button>
+</form>
+<section></section>
+<script>
+  const title = document.querySelector('h1');
+  const grid = document.querySelector('section');
+  document.querySelector('form').onsubmit = event => {
+    event.preventDefault();
+    const query = document.querySelector('input').value.trim();
+    title.textContent = 'Search - ' + query;
+    grid.replaceChildren();
+    for (const name of ['iPhone', 'iPad', 'iPhone Mini', 'iPhone Pro']) {
+      if (!name.toLowerCase().includes(query.toLowerCase())) continue;
+      const link = document.createElement('a');
+      link.href = '#details';
+      link.textContent = name;
+      link.onclick = () => {
+        title.textContent = name;
+        grid.replaceChildren();
+      };
+      grid.appendChild(document.createElement('h4')).append(link);
+    }
+  };
+</script>
+</html>
+

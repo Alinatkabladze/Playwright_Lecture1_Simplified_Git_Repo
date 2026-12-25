@@ -1,0 +1,11 @@
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<suite name="Parameters">
+    <test name="Defaults">
+        <classes><class name="ge.tbc.testautomation.testng2.ParameterDemoTest"/></classes>
+    </test>
+    <test name="Overrides">
+        <parameter name="browser" value="webkit"/>
+        <parameter name="device" value="mobile"/>
+        <classes><class name="ge.tbc.testautomation.testng2.ParameterDemoTest"/></classes>
+    </test>
+</suite>

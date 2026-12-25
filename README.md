@@ -3,7 +3,43 @@
 | Session | Topic |
 |---|---|
 | TestNG 1 | Lifecycle, Groups, Dependencies & TBC Standard |
-| TestNG 2 (planned) | Data-Driven Testing, Retry, Parallel & Cross-Browser Execution |
+| [TestNG 2](#testng-2) | Retry, Cross-Browser, Cross-Device & Parallel Execution |
+
+### TestNG 2
+
+**35 slides · 120 minutes + 45-minute lab** — [PowerPoint](docs/TestNG_02_TBC.pptx) · [PDF](docs/TestNG_02_TBC.pdf) · [HTML](docs/TestNG_02_TBC.html) · [Homework · 60 points](docs/HOMEWORK_TESTNG_02.md)
+
+Open [the examples](src/test/java/ge/tbc/testautomation/testng2) in IntelliJ with JDK 17+. Right-click the class or XML file and select **Run**. After browser installation, UI demos use a [local responsive store](src/test/resources/testng2-store.html) without a live site. Add `-Ddemo.headed=true` to VM options to watch the browsers.
+
+| Slides | Run | Expected result |
+|---|---|---|
+| 1–8 | [RetryDemoTest](src/test/java/ge/tbc/testautomation/testng2/RetryDemoTest.java) | Pass on attempt 3. Try `-Ddemo.readyOn=1` for immediate success or `-Ddemo.readyOn=4` for intentional failure. |
+| 9–11 | [Parameters](src/test/resources/testng2-parameters.xml) | Chromium desktop and WebKit mobile printed without launching browsers |
+| 12–15 | [Cross-browser](src/test/resources/testng2-cross-browser.xml) | Three desktop engines, six passes |
+| 16–20 | [Cross-device](src/test/resources/testng2-cross-device.xml) | Chromium with three layouts, six passes |
+| 21–22 | [Matrix](src/test/resources/testng2-execution-matrix.xml) | Six configurations, twelve passes |
+| 23–26 | [ProfileValidationTest](src/test/java/ge/tbc/testautomation/testng2/ProfileValidationTest.java) | Three invalid data rows, three expected exceptions |
+| 27–28 | [PlaywrightRetryTest](src/test/java/ge/tbc/testautomation/testng2/PlaywrightRetryTest.java) | Simulated 503, one TestNG retry, 200 in a fresh session, one click |
+| 29–32 | [Parallel desktop](src/test/resources/testng2-parallel.xml) | Three XML tests, two workers, six passes |
+| 33–35 | Review filters, reports and homework | Compare worker traces with sequential execution |
+
+From the project root with Maven (install engines once):
+
+```sh
+mvn exec:java -Dexec.mainClass=com.microsoft.playwright.CLI -Dexec.args='install chromium firefox webkit'
+mvn test -Dtest=RetryDemoTest
+mvn test -Dtest=PlaywrightRetryTest,ProfileValidationTest
+mvn test -Dsurefire.suiteXmlFiles=src/test/resources/testng2-execution-matrix.xml
+mvn test -Dsurefire.suiteXmlFiles=src/test/resources/testng2-parallel.xml
+```
+
+Replace the XML filename for the other suites. The matrix uses generic emulation, not physical devices. Firefox runs desktop only because it does not support `isMobile`. The retry example is separate: replaying a dependent method would not reset its browser session.
+
+**Parallel lab:** Compare `testng2-cross-browser.xml` and `testng2-parallel.xml`. The latter uses `parallel="tests"` and [WorkerListener](src/test/java/ge/tbc/testautomation/testng2/WorkerListener.java). Each XML test owns a complete Playwright session. Its dependent steps stay on one worker; completion order across browsers may vary. Do not share pages, static browser fields or retry counters between workers.
+
+**References:** [TestNG annotations](https://testng.org/annotations.html) · [Suite DTD](https://testng.org/testng-1.0.dtd) · [Surefire](https://maven.apache.org/surefire/maven-surefire-plugin/examples/testng.html) · [Playwright auto-waiting](https://playwright.dev/java/docs/actionability) · [Java multithreading](https://playwright.dev/java/docs/multithreading) · [Playwright Test retries (Node.js)](https://playwright.dev/docs/test-retries)
+
+### TestNG 1 materials
 
 **TestNG 1 slides:** [Getting Started · PDF · 14 slides](docs/TestNG-Getting-Started_TBC.pdf) · [Zephyr scenario CSV](docs/Zephyr_OpenIPhoneFromSearch.csv)
 
@@ -148,7 +184,7 @@ Tests 01–02 use https://practicesoftwaretesting.com/ and require internet acce
 - No `System.getProperty(...)`, environment switching, complicated configuration or complex locators.
 - A **fresh BrowserContext per test** is demonstrated in Stage 06.
 - JUnit `@UsePlaywright` is *not* a TestNG annotation. Stage 07 demonstrates a simple TestNG equivalent.
-- Do not enable parallel TestNG execution in this introductory repository.
+- Keep introductory suites sequential. Use the dedicated TestNG 2 parallel lab for concurrent execution.
 - Chromium `--no-sandbox` is intentionally **not** used.
 - Browser launch flags and browser contexts do different jobs; do not confuse window size with viewport size.
 
