@@ -1,0 +1,450 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TestNG 02 · Retry, browsers, devices and parallel execution</title>
+<style>
+*{box-sizing:border-box}html{scroll-snap-type:y proximity}body{margin:0;background:#102e49;color:#102e49;font-family:Helvetica,Arial,sans-serif;counter-reset:slide}
+section{position:relative;width:100vw;height:56.25vw;padding:4vw 6vw;background:white;border-top:.6vw solid #00aeef;counter-increment:slide;scroll-snap-align:start;break-inside:avoid}
+section+section{break-before:page}section:after{content:'TBC    /    TESTNG 02                                         ' counter(slide,decimal-leading-zero) '    /    35';white-space:pre;position:absolute;bottom:2vw;color:#08779c;font:1.2vw Menlo,monospace}
+h2{font-size:1.5vw;color:#08779c;text-transform:uppercase;letter-spacing:.14vw;margin:0}h1{font-size:3.6vw;margin:1.4vw 0}p{font-size:2vw;line-height:1.35;margin:0}
+pre{position:absolute;left:6vw;right:6vw;top:20vw;height:21vw;padding:2vw 3vw;background:#102e49;color:white;border-radius:1vw;font:1.78vw/1.32 Menlo,monospace;margin:0;display:flex;align-items:center}
+aside{position:absolute;top:43vw;width:88vw;padding:1.15vw 2vw;border-left:.5vw solid #00aeef;background:#eaf8fe;font-size:1.8vw;line-height:1.3}
+section:nth-of-type(n+23) pre{font-size:1.66vw}
+section:nth-of-type(n+23) p{font-size:1.8vw}
+section:nth-of-type(n+23) aside{font-size:1.62vw}
+@page{size:1280px 720px;margin:0}@media print{body{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+</style>
+<section>
+<h2>TestNG 02 · Playwright Java · 120 minutes + 45-minute lab</h2>
+<h1>Retry, browsers, devices &amp; parallel runs</h1>
+<p>One product search, six environments. How do we tell a temporary failure from a broken layout?</p>
+<pre>00:00   Review the search scenario
+00:10   Decide what to retry and implement a limit
+00:45   Move configuration into TestNG XML
+01:00   Change the browser engine
+01:20   Change the device profile
+01:40   Run the matrix and practice
+02:00   Lab: observe retries and parallel workers</pre>
+<aside>Start with JDK 17+, the project dependencies and all three Playwright engines. The practice store runs locally.</aside>
+</section>
+<section>
+<h2>Recap · 00:00</h2>
+<h1>What failed in yesterday’s build?</h1>
+<p>The first step searches for iPhone. The second opens the first matching product. Both steps share a guest session.</p>
+<pre>                     Search        Open details
+Monday               PASS          PASS
+Tuesday              FAIL          SKIP
+Tuesday rerun        PASS          PASS</pre>
+<aside>Why was the second step skipped? A hard dependsOnMethods dependency requires the first step to pass. Priority alone does not.</aside>
+</section>
+<section>
+<h2>Retry · 00:10</h2>
+<h1>Classify the failure before rerunning</h1>
+<p>A flaky test gives different outcomes under apparently identical conditions. A successful rerun does not identify the cause.</p>
+<pre>Wrong product price        Investigate the product or data
+Ambiguous locator          Fix the locator
+Results still loading      Wait for the expected UI state
+Temporary outage           Consider a bounded, safe retry</pre>
+<aside>Save the first error, environment and attempt number. Which evidence would distinguish a slow page from a wrong price?</aside>
+</section>
+<section>
+<h2>Retry · Two different scopes</h2>
+<h1>Wait for a condition or replay a method?</h1>
+<p>Playwright waits for actionability and rechecks web assertions. A TestNG retry runs the test method again.</p>
+<pre>// Recheck visibility within the assertion timeout
+assertThat(results).isVisible();
+
+// Repeat the method if the analyzer approves
+@Test(retryAnalyzer = RetryAnalyzer.class)
+public void checkProductAvailability() { ... }</pre>
+<aside>If a heading appears late, retry the assertion. Repeating the search can restart the very request you are waiting for.</aside>
+</section>
+<section>
+<h2>Retry · State and dependencies</h2>
+<h1>Would you click Add to Cart twice?</h1>
+<p>The server accepted the first click, but the confirmation never appeared. The assertion timed out.</p>
+<pre>Search → Open product → Add item → Verify cart
+
+First attempt     Cart: 0 → 1     Confirmation missing
+Method retry      Cart: 1 → 2     Confirmation visible</pre>
+<aside>Retrying one step does not replay prerequisites or reset the session. Check the current state or restart the scenario from a clean fixture.</aside>
+</section>
+<section>
+<h2>Live coding · 00:30 · RetryAnalyzer.java</h2>
+<h1>Give the method a retry budget</h1>
+<p>Implement IRetryAnalyzer. TestNG calls retry after a failure. Return true to try again or false to keep the failure.</p>
+<pre>private int retries;
+private static final int MAX_RETRIES = 2;
+
+public boolean retry(ITestResult result) {
+    if (retries &gt;= MAX_RETRIES) return false;
+    retries++;
+    return true;
+}</pre>
+<aside>Use this counter for one sequential demo method only. Do not share a retry budget across data rows or concurrent tests.</aside>
+</section>
+<section>
+<h2>Live coding · RetryDemoTest.java</h2>
+<h1>Make a temporary outage reproducible</h1>
+<p>The simulated catalog becomes available on a chosen attempt. Keep the counter on the test instance so it survives a retry.</p>
+<pre>private int attempt;
+
+@Test(retryAnalyzer = RetryAnalyzer.class)
+public void checkProductAvailability() {
+    int readyOn = Integer.getInteger("demo.readyOn", 3);
+    attempt++;
+    Assert.assertTrue(attempt &gt;= readyOn, "Catalog unavailable");
+}</pre>
+<aside>Predict the result if attempt is a local variable initialized to zero every time the method starts.</aside>
+</section>
+<section>
+<h2>Lab · Read the TestNG report</h2>
+<h1>Two retries allow three attempts</h1>
+<p>Run RetryDemoTest three times. Change the JVM property between runs, not the analyzer.</p>
+<pre>VM option          Attempts                 Final result
+-Ddemo.readyOn=1   PASS                     Pass, 0 retries
+-Ddemo.readyOn=3   FAIL → FAIL → PASS       Pass, 2 retries
+-Ddemo.readyOn=4   FAIL → FAIL → FAIL       Fail, 2 retries</pre>
+<aside>The last run should fail. Remove the flag afterwards. Why should a recovered test still appear in a reliability report?</aside>
+</section>
+<section>
+<h2>Parameters · 00:45</h2>
+<h1>What should vary between runs?</h1>
+<p>Three copies of a search test would require three edits whenever the business flow changes. Keep the scenario in one class.</p>
+<pre>Environment      browser = webkit     device = mobile
+Business input   query   = iPhone
+Expected result  matching products → product details
+
+XML @Parameters     Select an environment
+Java @DataProvider  Supply rows of business inputs</pre>
+<aside>Which belongs in XML: the engine or the product name? Both are possible. This lecture keeps configuration separate from test data.</aside>
+</section>
+<section>
+<h2>Live coding · ParameterDemoTest.java</h2>
+<h1>Run directly with sensible defaults</h1>
+<p>TestNG binds parameters by the names in the annotation, in the order listed. Optional values apply when parameters are missing.</p>
+<pre>@Test
+@Parameters({"browser", "device"})
+public void printEnvironment(
+        @Optional("chromium") String browser,
+        @Optional("desktop") String device) {
+    System.out.println(browser + " / " + device);
+}</pre>
+<aside>Run the class directly. Expect chromium / desktop. A supplied typo is not a missing value; the factory must reject it.</aside>
+</section>
+<section>
+<h2>Lab · testng2-parameters.xml</h2>
+<h1>Override values in an XML test</h1>
+<p>Run the suite instead of the class. Each XML test selects the same Java class with different inputs.</p>
+<pre>&lt;test name="Overrides"&gt;
+    &lt;parameter name="browser" value="webkit"/&gt;
+    &lt;parameter name="device" value="mobile"/&gt;
+    &lt;classes&gt;
+        &lt;class name="ge.tbc.testautomation.testng2.ParameterDemoTest"/&gt;
+    &lt;/classes&gt;
+&lt;/test&gt;</pre>
+<aside>Expect chromium / desktop, then webkit / mobile. Remove only the device parameter. Which value changes?</aside>
+</section>
+<section>
+<h2>Cross-browser · 01:00</h2>
+<h1>Change the engine, keep the viewport</h1>
+<p>Run the same user journey at 1440 × 900. Look for differences in layout, focus handling and form submission.</p>
+<pre>Playwright type     Rendering engine     Related products
+chromium            Blink                Chrome, Edge
+firefox             Gecko                Firefox
+webkit              WebKit               Safari</pre>
+<aside>Bundled Chromium is not branded Chrome. A passing WebKit run is useful evidence, but it does not certify Safari on an iPhone.</aside>
+</section>
+<section>
+<h2>Live coding · BrowserFactory.java</h2>
+<h1>Launch exactly the requested engine</h1>
+<p>Keep selection in one factory. An unknown browser should fail setup rather than silently use the default.</p>
+<pre>BrowserType engine = switch (browser) {
+    case "chromium" -&gt; playwright.chromium();
+    case "firefox"  -&gt; playwright.firefox();
+    case "webkit"   -&gt; playwright.webkit();
+    default -&gt; throw new IllegalArgumentException(browser);
+};
+return engine.launch(new BrowserType.LaunchOptions()
+        .setHeadless(!Boolean.getBoolean("demo.headed")));</pre>
+<aside>Set -Ddemo.headed=true for a visible browser. Ask what a report labelled “Firefox” would mean if the factory silently used Chromium.</aside>
+</section>
+<section>
+<h2>Live coding · BaseTest.java</h2>
+<h1>Isolate configurations, share steps</h1>
+<p>One XML test gets one scenario instance. Keep its page alive across dependent methods. Never share a static page across configurations.</p>
+<pre>@BeforeClass
+    Playwright → Browser → BrowserContext → Page
+    Load testng2-store.html with page.setContent(...)
+
+@Test  Search for iPhone → @Test  Open details
+
+@AfterClass(alwaysRun = true)
+    Close context → browser → Playwright</pre>
+<aside>What would a new page in @BeforeMethod lose? The results that the next dependent step needs.</aside>
+</section>
+<section>
+<h2>Lab · testng2-cross-browser.xml</h2>
+<h1>Reuse the business steps</h1>
+<p>CrossPlatformSearchTest uses the existing page objects. Setup has already loaded the local store, so do not call HomeSteps.open().</p>
+<pre>results = new HomeSteps(page).searchFor("iPhone")
+        .shouldShowSearchHeading("iPhone")
+        .shouldShowResults()
+        .shouldShowOnlyProductsContaining("iPhone");
+
+// In the dependent openIPhoneDetails method:
+results.openFirstProduct().shouldHaveName("iPhone");</pre>
+<aside>Three engines × two steps = six passes. If only WebKit fails, compare the first failing step and its DOM before changing the locator.</aside>
+</section>
+<section>
+<h2>Cross-device · 01:20</h2>
+<h1>Choose the right configuration level</h1>
+<p>A browser runs an engine. A context supplies an isolated session with its own device characteristics.</p>
+<pre>Playwright
+  └─ Browser          Engine, headed or headless
+       └─ Context     Viewport, touch, scale, mobile mode
+            └─ Page   Document, locators, user actions</pre>
+<aside>To compare two screen widths, which object needs new options? Create a context with the desired viewport before opening the page.</aside>
+</section>
+<section>
+<h2>Cross-device · Emulation limits</h2>
+<h1>A small viewport is not a phone</h1>
+<p>Viewport width exercises CSS breakpoints. Touch capability, pixel density and mobile viewport behavior are separate settings.</p>
+<pre>Profile     CSS pixels    Touch    Mobile mode    Scale
+Desktop     1440 × 900    No       No             1
+Tablet       768 × 1024   Yes      Yes            2
+Mobile       390 × 844    Yes      Yes            3</pre>
+<aside>These profiles keep the default user agent. They do not reproduce a specific OS, physical hardware or a real touch gesture.</aside>
+</section>
+<section>
+<h2>Live coding · DeviceFactory.java</h2>
+<h1>Configure a mobile context</h1>
+<p>Choose the options before opening the page. Mobile mode respects the viewport meta tag in the local store.</p>
+<pre>Browser.NewContextOptions mobile = new Browser.NewContextOptions()
+        .setViewportSize(390, 844)
+        .setDeviceScaleFactor(3)
+        .setHasTouch(true)
+        .setIsMobile(true);
+
+BrowserContext context = browser.newContext(mobile);</pre>
+<aside>Firefox does not support isMobile. The factory rejects these touch profiles on Firefox. For a CSS-only comparison, use a viewport-only context.</aside>
+</section>
+<section>
+<h2>Lab · testng2-cross-device.xml</h2>
+<h1>Test what the shopper sees</h1>
+<p>Hold Chromium constant. The same three matching products should remain accessible when the grid changes.</p>
+<pre>Desktop    [ iPhone ] [ Mini ] [ Pro ]    3 columns
+
+Tablet     [ iPhone ] [ Mini ]            2 columns
+           [ Pro    ]
+
+Mobile     [ iPhone ]                     1 column
+           [ Mini   ]
+           [ Pro    ]</pre>
+<aside>Run all three profiles. Six steps should pass. Why would checking the product count alone miss a broken mobile layout?</aside>
+</section>
+<section>
+<h2>Practice · ResponsiveResultsSteps.java</h2>
+<h1>Find the layout regression</h1>
+<p>The local store uses breakpoints at 960 and 600 CSS pixels. The assertion checks the resolved grid tracks, not just the viewport setting.</p>
+<pre>Computed grid-template-columns       Expected tracks
+420px 420px 420px                     3
+340px 340px                           2
+351px                                 1
+
+Experiment: change max-width: 600px to 350px.</pre>
+<aside>At 390px the mobile grid now has two tracks. Expect one failed search and one skipped details step. Restore 600px before continuing.</aside>
+</section>
+<section>
+<h2>Execution matrix · 01:40</h2>
+<h1>Select six useful configurations</h1>
+<p>Run testng2-execution-matrix.xml. Each row uses a fresh session. The two scenario steps run sequentially.</p>
+<pre>             Desktop       Tablet       Mobile
+Chromium       Run           Run          Run
+Firefox        Run           n/a          n/a
+WebKit         Run           —            Run
+
+n/a = unsupported mobile mode    — = not selected</pre>
+<aside>Six configurations × two methods = twelve passes. The matrix does not apply the retry analyzer to dependent UI steps.</aside>
+</section>
+<section>
+<h2>Student practice · 01:50</h2>
+<h1>Add coverage without copying Java</h1>
+<p>Add a WebKit tablet block to the matrix. Predict the number of test methods and the expected column count before running.</p>
+<pre>&lt;test name="WebKit tablet"&gt;
+    &lt;parameter name="browser" value="webkit"/&gt;
+    &lt;parameter name="device" value="tablet"/&gt;
+    ... reuse the same classes block ...
+&lt;/test&gt;</pre>
+<aside>Expect 14 passes and two columns on the tablet. Try a misspelled profile. Explain the difference between a setup error and an assertion failure.</aside>
+</section>
+<section>
+<h2>Lab · 02:00 · TestNG execution model</h2>
+<h1>From suite XML to a result</h1>
+<p>TestNG discovers annotated Java tests. Maven Surefire launches TestNG during the test phase. A class does not need to extend BaseTest to be a test.</p>
+<pre>pom.xml     TestNG 7.11.0 (test scope), Surefire, Java 17
+suite       One suite runner coordinates XML tests
+test        A test runner selects classes and methods
+selection   Groups, dependencies, method interceptors
+invocation  Configuration hooks and test methods
+events      Listeners observe outcomes; reporters summarize</pre>
+<aside>An XML test can run many Java @Test methods. How many XML tests and Java methods are in the six-configuration matrix?</aside>
+</section>
+<section>
+<h2>Lab · Lifecycle and selection</h2>
+<h1>Choose the smallest useful scope</h1>
+<p>Configuration hooks surround work at different levels. Group hooks run around the first and last matching methods, not around every class.</p>
+<pre>@BeforeSuite    → suite-wide preparation      → @AfterSuite
+@BeforeTest     → one XML test                → @AfterTest
+@BeforeClass    → one scenario instance       → @AfterClass
+@BeforeGroups   → selected group of methods   → @AfterGroups
+@BeforeMethod   → one attempt                 → @AfterMethod
+
+@BeforeMethod public void trace(Method m, ITestContext ctx) { ... }</pre>
+<aside>Log ctx.getName() and m.getName(). A method retry repeats method hooks, not the entire class setup. Use alwaysRun on cleanup.</aside>
+</section>
+<section>
+<h2>Lab · @Test attributes</h2>
+<h1>Selection, order and repetition</h1>
+<p>Use description for reports, enabled=false to disable discovery of a test, and groups to select smoke or regression coverage.</p>
+<pre>priority              Lower runs first; default 0, not a prerequisite
+dependsOnMethods      Require named methods to pass
+dependsOnGroups       Require all matching methods to pass
+alwaysRun             Run despite a failed dependency
+invocationCount       Repeat even after a pass
+threadPoolSize        Workers for repeated invocations
+timeOut               Limit one invocation in milliseconds
+invocationTimeOut     Total budget for repeated invocations</pre>
+<aside>Three planned invocations are not two retries. Try pool and timeout settings on isolated Java checks, not a shared Playwright page.</aside>
+</section>
+<section>
+<h2>Lab · ProfileValidationTest.java</h2>
+<h1>Pass by rejecting invalid profiles</h1>
+<p>A data provider supplies arguments to a method. The expected exception is the assertion here: each row must be rejected before launch.</p>
+<pre>@Test(dataProvider = "unsupportedProfiles",
+      expectedExceptions = IllegalArgumentException.class)
+public void rejectUnsupportedProfile(String browser, String device) {
+    DeviceFactory.options(browser, device);
+}
+
+Rows: firefox/mobile, firefox/tablet, chromium/unknown</pre>
+<aside>Expect three passes. Use dataProviderClass for an external provider. Use @Factory when each row needs a separate test instance instead.</aside>
+</section>
+<section>
+<h2>Playwright Java · 02:10 · PlaywrightRetryTest.java</h2>
+<h1>Which layer retries what?</h1>
+<p>Run the local catalog simulation. The first navigation returns a real HTTP response with status 503. Navigation alone does not fail on that status.</p>
+<pre>Attempt 1    HTTP 503 → status assertion fails → close resources
+TestNG       retry 1/2 → rerun method with a new context
+Attempt 2    HTTP 200 → continue to the search UI
+
+click()      Wait for the disabled button to become actionable
+hasText()    Recheck output until it reads “3 products”
+Result       One test passed, one retry, one search click</pre>
+<aside>Playwright Test for Node.js has runner retries. Playwright Java uses the chosen runner, here TestNG. Neither auto-waiting nor hasText replays a failed test.</aside>
+</section>
+<section>
+<h2>Playwright Java · Retry policy</h2>
+<h1>Keep retry decisions visible</h1>
+<p>The classroom analyzer retries any failure on its annotated method. In a real suite, restrict retries to identified transient errors and safe operations.</p>
+<pre>One method    @Test(retryAnalyzer = RetryAnalyzer.class)
+Many methods  IAnnotationTransformer inspects each annotation
+              → select only eligible independent methods
+              → annotation.setRetryAnalyzer(RetryAnalyzer.class)
+
+Early registration in suite XML:
+&lt;listeners&gt;&lt;listener class-name="example.RetryPolicy"/&gt;&lt;/listeners&gt;</pre>
+<aside>Do not register a transformer with @Listeners: discovery is too late. An ordinary ITestListener can use @Listeners or XML and observes results rather than deciding retries.</aside>
+</section>
+<section>
+<h2>Parallel execution · 02:20</h2>
+<h1>Choose the unit of concurrency</h1>
+<p>Separate environments can run concurrently. The two steps inside each environment share browser state and must stay together.</p>
+<pre>parallel="tests"       One XML test per worker at a time
+parallel="classes"     Keep the methods of a class together
+parallel="instances"   Keep each factory instance together
+parallel="methods"     Independent methods can use different workers
+
+thread-count="2"       Up to two suite workers, not two retries</pre>
+<aside>Class-level @Test(singleThreaded = true) keeps class methods together in methods mode. It does not make a shared static page thread-safe.</aside>
+</section>
+<section>
+<h2>Parallel execution · Browser ownership</h2>
+<h1>One owner for each Playwright session</h1>
+<p>Playwright Java objects are not thread-safe. Create, use and close each session on its owning worker. Never transfer a page between workers.</p>
+<pre>Worker 1   Chromium: setup → search → details → close
+           WebKit:   setup → search → details → close
+Worker 2   Firefox:  setup → search → details → close
+
+Each setup creates its own Playwright, browser, context and page.
+Each XML test has its own scenario instance and result fields.</pre>
+<aside>This is one possible schedule. No ThreadLocal is required here. A fresh context alone does not make a browser shared across threads safe.</aside>
+</section>
+<section>
+<h2>Live lab · testng2-parallel.xml</h2>
+<h1>Compare the same three browsers</h1>
+<p>Run testng2-cross-browser.xml first. Then run testng2-parallel.xml. The inputs stay identical; only scheduling and logging change.</p>
+<pre>&lt;suite name="Parallel desktop" parallel="tests" thread-count="2"&gt;
+    &lt;parameter name="device" value="desktop"/&gt;
+    &lt;listeners&gt;
+        &lt;listener class-name="ge.tbc.testautomation.testng2.WorkerListener"/&gt;
+    &lt;/listeners&gt;
+    ... three XML tests, one per engine ...
+&lt;/suite&gt;</pre>
+<aside>Expect six passes in both suites. Compare elapsed time at one and two workers. Browser startup, CPU and memory can limit speedup.</aside>
+</section>
+<section>
+<h2>Live lab · WorkerListener.java</h2>
+<h1>Read the worker trace</h1>
+<p>ITestListener receives start, success, failure and skip events. Match the XML test name and worker instead of assuming a global order.</p>
+<pre>[TestNG-tests-1] Chromium desktop | START | searchForIPhone
+[TestNG-tests-1] Chromium desktop | PASS  | searchForIPhone
+[TestNG-tests-1] Chromium desktop | START | openIPhoneDetails
+[TestNG-tests-1] Chromium desktop | PASS  | openIPhoneDetails
+[TestNG-tests-2] Firefox desktop  | START | searchForIPhone
+...
+[TestNG-tests-1] WebKit desktop   | START | searchForIPhone</pre>
+<aside>Can a worker run two configurations? Yes, sequentially. Verify the two methods of each browser stay on one worker. Name artifacts by environment and attempt.</aside>
+</section>
+<section>
+<h2>Run configuration · 02:35</h2>
+<h1>Filter before scheduling</h1>
+<p>Groups select behavior. Classes or packages define the discovery scope. A method exclusion removes one path without disabling the whole class.</p>
+<pre>&lt;groups&gt;&lt;run&gt;
+    &lt;include name="smoke"/&gt;&lt;exclude name="slow"/&gt;
+&lt;/run&gt;&lt;/groups&gt;
+&lt;classes&gt;&lt;class name="example.CheckoutTest"&gt;
+    &lt;methods&gt;&lt;exclude name="slowPath"/&gt;&lt;/methods&gt;
+&lt;/class&gt;&lt;/classes&gt;
+
+Alternative: &lt;packages&gt;&lt;package name="example.api.*"/&gt;&lt;/packages&gt;</pre>
+<aside>Exclusion wins if a method has both tags. Use verbose="2" for more runner detail. Avoid filtering out a prerequisite while retaining its dependent step.</aside>
+</section>
+<section>
+<h2>Run configuration · Commands and reports</h2>
+<h1>Run the suite and verify the evidence</h1>
+<p>From the project root, choose the suite explicitly. A plain Maven test run can discover unrelated classroom examples, including intentional failures.</p>
+<pre>mvn test -Dsurefire.suiteXmlFiles=src/test/resources/testng2-parallel.xml
+mvn test -Dgroups=smoke
+
+# CP contains dependencies, compiled classes and test resources
+java -cp "$CP" org.testng.TestNG -d out src/test/resources/testng2-parallel.xml
+
+Surefire: target/surefire-reports     TestNG CLI: out (default test-output)</pre>
+<aside>References: testng.org/annotations.html · testng.org/testng-1.0.dtd · playwright.dev/java/docs/multithreading · playwright.dev/java/docs/actionability</aside>
+</section>
+<section>
+<h2>Exit ticket · Homework 02</h2>
+<h1>Can you explain the result?</h1>
+<p>Before accepting a green report, identify which configuration ran, which state was shared and how many attempts were needed.</p>
+<pre>15 points    Show recovery and retry exhaustion
+20 points    Run one scenario across three engines
+25 points    Verify responsive behavior and compare workers
+
+Instructions: docs/HOMEWORK_TESTNG_02.md</pre>
+<aside>Which operations can safely repeat? Which settings belong to the context? What remains untested until you use a physical device?</aside>
+</section>
+</html>
+
+
