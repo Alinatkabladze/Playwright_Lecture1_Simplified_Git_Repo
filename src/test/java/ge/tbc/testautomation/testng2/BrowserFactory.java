@@ -7,7 +7,7 @@ import com.microsoft.playwright.Playwright;
 public final class BrowserFactory {
     private BrowserFactory() {}
 
-    public static Browser launch(Playwright playwright, String browser) {
+    public static Browser launch(Playwright playwright, String browser, boolean headless) {
         BrowserType engine = switch (browser) {
             case "chromium" -> playwright.chromium();
             case "firefox" -> playwright.firefox();
@@ -15,6 +15,6 @@ public final class BrowserFactory {
             default -> throw new IllegalArgumentException("Unsupported browser: " + browser);
         };
         return engine.launch(new BrowserType.LaunchOptions()
-                .setHeadless(!Boolean.getBoolean("demo.headed")));
+                .setHeadless(headless));
     }
 }

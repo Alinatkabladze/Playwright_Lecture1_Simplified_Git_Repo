@@ -9,32 +9,23 @@ import org.testng.annotations.BeforeClass;
 import org.testng.annotations.Optional;
 import org.testng.annotations.Parameters;
 
-import java.io.IOException;
-import java.nio.charset.StandardCharsets;
-import java.util.Objects;
-
 public abstract class BaseTest {
     private Playwright playwright;
     private Browser browser;
     private BrowserContext context;
     protected Page page;
-    protected String profile;
 
     @BeforeClass
-    @Parameters({"browser", "device"})
-    public void setUp(@Optional("chromium") String engine, @Optional("desktop") String device)
-            throws IOException {
-        profile = device;
-        System.out.println(engine + " / " + device);
+    @Parameters({"browser", "device", "headless"})
+    public void setUp(@Optional("chromium") String engine,
+                      @Optional("desktop") String device,
+                      @Optional("false") boolean headless) {
+        System.out.println(engine + " / " + device + " / headless=" + headless);
         Browser.NewContextOptions options = DeviceFactory.options(engine, device);
         playwright = Playwright.create();
-        browser = BrowserFactory.launch(playwright, engine);
+        browser = BrowserFactory.launch(playwright, engine, headless);
         context = browser.newContext(options);
         page = context.newPage();
-        try (var store = getClass().getResourceAsStream("/testng2-store.html")) {
-            Objects.requireNonNull(store, "Missing testng2-store.html");
-            page.setContent(new String(store.readAllBytes(), StandardCharsets.UTF_8));
-        }
     }
 
     @AfterClass(alwaysRun = true)
