@@ -4,7 +4,7 @@ import org.testng.annotations.DataProvider;
 import org.testng.annotations.Test;
 
 public class ProfileValidationTest {
-    @DataProvider(name = "unsupportedProfiles")
+    @DataProvider(name = "unsupportedProfiles", parallel = true)
     public Object[][] unsupportedProfiles() {
         return new Object[][] {
                 {"firefox", "mobile"},

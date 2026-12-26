@@ -1,5 +1,6 @@
 <!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
 <suite name="Execution matrix">
+    <parameter name="headless" value="false"/>
     <test name="Chromium desktop">
         <parameter name="browser" value="chromium"/>
         <parameter name="device" value="desktop"/>

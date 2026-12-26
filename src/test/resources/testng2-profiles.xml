@@ -1,0 +1,13 @@
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<suite name="Profiles" parallel="instances" thread-count="2"
+       data-provider-thread-count="2">
+    <listeners>
+        <listener class-name="ge.tbc.testautomation.testng2.WorkerListener"/>
+    </listeners>
+    <test name="Factory instances">
+        <classes><class name="ge.tbc.testautomation.testng2.ProfileFactoryTest"/></classes>
+    </test>
+    <test name="Provider rows">
+        <classes><class name="ge.tbc.testautomation.testng2.ProfileValidationTest"/></classes>
+    </test>
+</suite>

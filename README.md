@@ -7,28 +7,42 @@
 
 ### TestNG 2
 
-**35 slides · 120 minutes + 45-minute lab** — [PowerPoint](docs/TestNG_02_TBC.pptx) · [PDF](docs/TestNG_02_TBC.pdf) · [HTML](docs/TestNG_02_TBC.html) · [Homework · 60 points](docs/HOMEWORK_TESTNG_02.md)
+**36 slides · 120 minutes including practice** — [PowerPoint](docs/TestNG_02_TBC.pptx) · [PDF](docs/TestNG_02_TBC.pdf) · [HTML](docs/TestNG_02_TBC.html) · [Homework · 60 points](docs/HOMEWORK_TESTNG_02.md)
 
-Open [the examples](src/test/java/ge/tbc/testautomation/testng2) in IntelliJ with JDK 17+. Right-click the class or XML file and select **Run**. After browser installation, UI demos use a [local responsive store](src/test/resources/testng2-store.html) without a live site. Add `-Ddemo.headed=true` to VM options to watch the browsers.
+Open [the examples](src/test/java/ge/tbc/testautomation/testng2) in IntelliJ with JDK 17+. Right-click the class or XML file and select **Run**. Browsers are visible by default (`@Optional("false")`). To hide them, set `<parameter name="headless" value="true"/>` in the suite XML and run that XML file. A parameter inside `<test>` overrides the suite setting for that configuration.
+
+The search suites require internet access to the [LambdaTest demo store](https://ecommerce-playground.lambdatest.io/). They search for `iPhone`, check that the first matching link fits in the viewport after scrolling, and compare the details heading with the selected name. The catalog can change, so the tests do not assume a fixed result count. `PlaywrightRetryTest` still simulates its own 503 response locally.
 
 | Slides | Run | Expected result |
 |---|---|---|
-| 1–8 | [RetryDemoTest](src/test/java/ge/tbc/testautomation/testng2/RetryDemoTest.java) | Pass on attempt 3. Try `-Ddemo.readyOn=1` for immediate success or `-Ddemo.readyOn=4` for intentional failure. |
-| 9–11 | [Parameters](src/test/resources/testng2-parameters.xml) | Chromium desktop and WebKit mobile printed without launching browsers |
-| 12–15 | [Cross-browser](src/test/resources/testng2-cross-browser.xml) | Three desktop engines, six passes |
-| 16–20 | [Cross-device](src/test/resources/testng2-cross-device.xml) | Chromium with three layouts, six passes |
-| 21–22 | [Matrix](src/test/resources/testng2-execution-matrix.xml) | Six configurations, twelve passes |
-| 23–26 | [ProfileValidationTest](src/test/java/ge/tbc/testautomation/testng2/ProfileValidationTest.java) | Three invalid data rows, three expected exceptions |
-| 27–28 | [PlaywrightRetryTest](src/test/java/ge/tbc/testautomation/testng2/PlaywrightRetryTest.java) | Simulated 503, one TestNG retry, 200 in a fresh session, one click |
-| 29–32 | [Parallel desktop](src/test/resources/testng2-parallel.xml) | Three XML tests, two workers, six passes |
-| 33–35 | Review filters, reports and homework | Compare worker traces with sequential execution |
+| 1–3 | Trace the scenario | Two dependent steps share one guest session |
+| 4–6 | [RetryDemoTest](src/test/java/ge/tbc/testautomation/testng2/RetryDemoTest.java) | Pass on attempt 3. Try `-Ddemo.readyOn=1` for immediate success or `-Ddemo.readyOn=4` for intentional failure. |
+| 7–9 | [PlaywrightRetryTest](src/test/java/ge/tbc/testautomation/testng2/PlaywrightRetryTest.java) | Simulated 503, one TestNG retry, 200 in a fresh session, one click |
+| 10–11 | [Parameters](src/test/resources/testng2-parameters.xml) | Chromium desktop and WebKit mobile printed without launching browsers |
+| 12–13 | [ProfileValidationTest](src/test/java/ge/tbc/testautomation/testng2/ProfileValidationTest.java) | Three independent provider rows, three expected exceptions |
+| 14 | [ProfileFactoryTest](src/test/java/ge/tbc/testautomation/testng2/ProfileFactoryTest.java) | Two instances, two checks each, four passes |
+| 15–16 | `SearchKeywordsTest` | One method, ten independent keyword rows |
+| 17–18 | `ProductSearchFactoryTest` | Two guest sessions, two steps each, four passes |
+| 19–22 | [Cross-browser](src/test/resources/testng2-cross-browser.xml) | Three desktop engines, six passes |
+| 23–25 | [Cross-device](src/test/resources/testng2-cross-device.xml) | Chromium with three layouts, six passes |
+| 26 | [Matrix](src/test/resources/testng2-execution-matrix.xml) | Six configurations, twelve passes |
+| 27–29 | [Profiles](src/test/resources/testng2-profiles.xml) | Compare instance and provider workers: seven passes without launching browsers |
+| 30–34 | [Parallel desktop](src/test/resources/testng2-parallel.xml) | Three XML tests, two workers, six passes |
+| 35–36 | Compare reports and review homework | Explain worker ownership and retry behavior |
+
+**Live comparison on slides 15–18:** Read the execution flowchart in each class, then run it directly in IntelliJ. No XML is required.
+
+- [SearchKeywordsTest](src/test/java/ge/tbc/testautomation/testng2/SearchKeywordsTest.java) uses `@DataProvider` on one method. Ten independent searches check the heading, nonempty results and matching titles. Each row gets a fresh context. Keep the rows sequential because they share a Chromium browser.
+- [ProductSearchFactoryTest](src/test/java/ge/tbc/testautomation/testng2/ProductSearchFactoryTest.java) uses `@Factory` on the constructor. Each keyword (`iPhone`, `MacBook`) gets its own guest session and two dependent steps: search and record the product, then open it and verify its exact heading. Expect four passes. The [Zephyr case template](docs/Zephyr_ProductSearchFactory.csv) maps one row to each step; add the real case key after import.
 
 From the project root with Maven (install engines once):
 
 ```sh
 mvn exec:java -Dexec.mainClass=com.microsoft.playwright.CLI -Dexec.args='install chromium firefox webkit'
 mvn test -Dtest=RetryDemoTest
-mvn test -Dtest=PlaywrightRetryTest,ProfileValidationTest
+mvn test -Dtest=PlaywrightRetryTest
+mvn test -Dtest=SearchKeywordsTest,ProductSearchFactoryTest
+mvn test -Dsurefire.suiteXmlFiles=src/test/resources/testng2-profiles.xml
 mvn test -Dsurefire.suiteXmlFiles=src/test/resources/testng2-execution-matrix.xml
 mvn test -Dsurefire.suiteXmlFiles=src/test/resources/testng2-parallel.xml
 ```
